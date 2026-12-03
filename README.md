@@ -1,10 +1,10 @@
 # Portfolio — Noah Froment (Lem4d)
 
 <p align="center">
-  <a href="https://lem4d.github.io"><img alt="Site en ligne" src="https://img.shields.io/website?url=https%3A%2F%2Flem4d.github.io&style=flat-square&up_message=online&down_message=offline&color=7dd3fc"></a>
-  <img alt="Dernier commit" src="https://img.shields.io/github/last-commit/Lem4d/Lem4d.github.io?style=flat-square&color=7dd3fc">
+  <a href="https://lem4d.github.io"><img alt="Site en ligne" src="https://img.shields.io/website?url=https%3A%2F%2Flem4d.github.io&style=flat-square&label=site&up_message=en%20ligne&down_message=hors%20ligne&color=7dd3fc"></a>
+  <img alt="Dernier commit" src="https://img.shields.io/github/last-commit/Lem4d/Lem4d.github.io?style=flat-square&label=dernier%20commit&color=7dd3fc">
   <img alt="Vanilla JS" src="https://img.shields.io/badge/vanilla-JS-f7df1e?style=flat-square&logo=javascript&logoColor=black">
-  <img alt="GitHub Pages" src="https://img.shields.io/badge/deployed-GitHub%20Pages-181717?style=flat-square&logo=github">
+  <img alt="Hébergé sur GitHub Pages" src="https://img.shields.io/badge/h%C3%A9berg%C3%A9-GitHub%20Pages-181717?style=flat-square&logo=github">
 </p>
 
 Portfolio personnel en un seul fichier HTML : un terminal interactif qui présente mon
