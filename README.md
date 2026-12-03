@@ -1,7 +1,7 @@
 # Portfolio — Noah Froment (Lem4d)
 
 <p align="center">
-  <a href="https://lem4d.github.io"><img alt="SITE EN LIGNE" src="https://img.shields.io/website?url=https%3A%2F%2Flem4d.github.io&style=flat-square&label=SITE&up_message=EN%20LIGNE&down_message=HORS%20LIGNE&color=7dd3fc"></a>
+  <a href="https://lem4d.github.io"><img alt="SITE EN LIGNE" src="https://img.shields.io/website?url=https%3A%2F%2Flem4d.github.io&style=flat-square&label=SITE&up_message=EN%20LIGNE&down_message=HORS%20LIGNE&up_color=2ea043&down_color=cf222e"></a>
   <img alt="DERNIER COMMIT" src="badges/dernier-commit.svg">
   <img alt="VANILLA JS" src="https://img.shields.io/badge/VANILLA%20JS-323330?style=flat-square&logo=javascript&logoColor=f7df1e">
   <img alt="HÉBERGÉ · GITHUB PAGES" src="https://img.shields.io/badge/H%C3%89BERG%C3%89-GITHUB%20PAGES-181717?style=flat-square&logo=github">
