@@ -75,7 +75,7 @@ def badge_svg(label, value, color="#7dd3fc", text_color="#06121c"):
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="20" role="img" '
         'aria-label="%s : %s">\n'
-        '<rect width="%d" height="20" rx="3" fill="#3d3a39"/>\n'
+        '<rect width="%d" height="20" rx="3" fill="#555"/>\n'
         '<rect x="%d" width="%d" height="20" rx="3" fill="%s"/>\n'
         '<rect x="%d" width="4" height="20" fill="%s"/>\n'
         '<g font-family="Verdana,DejaVu Sans,sans-serif" font-size="11" '
