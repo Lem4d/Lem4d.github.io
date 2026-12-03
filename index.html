@@ -684,6 +684,85 @@ const PROFILE = {
   const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   const PROMPT = '<span class="pbox">└─</span><span class="pu">$</span> ';
 
+  // --- Mini système de fichiers (répertoires virtuels) ---
+  const HOME_FILES = ['about.txt', 'education.txt', 'skills.txt', 'certifications.txt', 'contact.txt', 'README.md', 'PATCH-NOTE.md'];
+  const slugify = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  const projectNames = () => PROFILE.projects.map(p => String(p.name));
+  const expNames = () => PROFILE.experience.map(x => slugify(x.org || x.role));
+  let CWD = '';
+
+  function dirEntries(dir) {
+    if (dir === '') return { dirs: ['projets', 'experiences'], files: HOME_FILES.slice() };
+    if (dir === 'projets') return { dirs: [], files: projectNames() };
+    if (dir === 'experiences') return { dirs: [], files: expNames() };
+    return { dirs: [], files: [] };
+  }
+  function dirExists(p) {
+    if (p === '' || p === 'projets' || p === 'experiences') return true;
+    if (p.startsWith('projets/')) return projectNames().some(n => n.toLowerCase() === p.slice(8));
+    if (p.startsWith('experiences/')) return expNames().some(n => slugify(n) === p.slice(12));
+    return false;
+  }
+  function resolvePath(arg) {
+    let p = String(arg || '').trim();
+    if (!p || p === '~' || p === '/') return '';
+    p = p.replace(/^~\/?/, '');
+    if (!p.startsWith('/')) p = (CWD ? CWD + '/' : '') + p;
+    const out = [];
+    for (const seg of p.split('/')) {
+      if (!seg || seg === '.') continue;
+      if (seg === '..') { out.pop(); continue; }
+      out.push(seg.toLowerCase());
+    }
+    return out.join('/');
+  }
+  function promptPath() { return CWD ? '~/' + CWD : '~'; }
+  function updatePrompt() {
+    const el = document.querySelector('.pp');
+    if (el) el.textContent = promptPath();
+  }
+
+  function tabComplete() {
+    const value = input.value;
+    const m = value.match(/^(\S+)(\s+)(\S*)$/);
+    if (!m) {
+      const v = value.trim().toLowerCase();
+      if (!v) return;
+      const match = Object.keys(COMMANDS).filter(c => c.startsWith(v)).sort();
+      if (match.length === 1) { input.value = match[0] + ' '; return; }
+      if (match.length > 1) {
+        let pre = match[0];
+        for (const c of match) while (!c.startsWith(pre)) pre = pre.slice(0, -1);
+        if (pre.length > v.length) input.value = pre;
+        printText(match.join('  '), 'dim');
+      }
+      return;
+    }
+    const cmd = m[1].toLowerCase();
+    const prefix = m[3];
+    if (!['cd', 'cat', 'ls', 'man'].includes(cmd)) return;
+    let candidates = [];
+    if (cmd === 'man') {
+      candidates = Object.keys(COMMANDS).filter(c => c.startsWith(prefix.toLowerCase())).sort();
+    } else {
+      const e = dirEntries(CWD);
+      const dirs = e.dirs.map(d => d + '/');
+      candidates = (cmd === 'cd' ? dirs : dirs.concat(e.files))
+        .filter(x => x.toLowerCase().startsWith(prefix.toLowerCase()));
+      if (cmd === 'cd' && prefix.startsWith('.')) candidates.unshift('..');
+    }
+    if (!candidates.length) return;
+    if (candidates.length === 1) {
+      const c = candidates[0];
+      input.value = m[1] + m[2] + c + (c.endsWith('/') ? '' : ' ');
+      return;
+    }
+    let pre = candidates[0];
+    for (const c of candidates) while (!c.startsWith(pre)) pre = pre.slice(0, -1);
+    if (pre.length > prefix.length) input.value = m[1] + m[2] + pre;
+    printText(candidates.join('  '), 'dim');
+  }
+
   // --- Sidebar : identité + contact depuis PROFILE ---
   const sideName = document.querySelector('#side .s-name');
   if (sideName) {
@@ -751,6 +830,8 @@ const PROFILE = {
     ['contact',        'email et localisation'],
     ['ls',             'les fichiers de ce portfolio'],
     ['cat',            'lire un fichier (ex : cat about.txt)'],
+    ['cd',             'changer de dossier (cd .. pour remonter)'],
+    ['pwd',            'affiche le dossier courant'],
     ["man",            "le manuel d'une commande (ex : man tour)"],
     ['resume',         'CV en une page, prêt à imprimer'],
     ['copy',           "copie email, github ou l'URL"],
@@ -941,48 +1022,56 @@ const PROFILE = {
       }
     },
 
+    pwd: () => printText('/home/' + String(PROFILE.handle).toLowerCase() + (CWD ? '/' + CWD : ''), 'out'),
+
+    cd: (arg) => {
+      const raw = (arg || '').trim();
+      const target = resolvePath(raw || '~');
+      if (!dirExists(target)) return printText('cd: ' + (raw || '~') + ': dossier introuvable (essaye ls)', 'err');
+      CWD = target;
+      updatePrompt();
+      printText(promptPath(), 'dim');
+    },
+
     ls: (arg) => {
-      const d = (arg || '').replace(/\/$/, '').toLowerCase();
-      if (!d) {
-        print(
-          '<span style="color:var(--blue)">projets/</span>            <span style="color:var(--blue)">experiences/</span>\n' +
-          '  about.txt           education.txt       skills.txt\n' +
-          '  certifications.txt  contact.txt         README.md\n' +
-          '  PATCH-NOTE.md', 'out');
-        printText("cat <fichier> pour lire · ls projets/ pour lister les projets", 'dim');
-      } else if (d === 'projets' || d === 'projects') {
-        PROFILE.projects.forEach(pr => print('  <span style="color:var(--blue)">' + esc(pr.name) + '</span>  <span style="color:var(--muted-2)">' + esc(pr.tag) + '</span>'));
-        printText('cat projets/<nom> pour ouvrir la fiche', 'dim');
-      } else if (d === 'experiences' || d === 'experience') {
-        PROFILE.experience.forEach(x => print('  <span style="color:var(--blue)">' + esc(x.period) + '</span>  ' + esc(x.role) + (x.org ? ' <span style="color:var(--muted-2)">— ' + esc(x.org) + '</span>' : '')));
-        printText('(détail complet : experience)', 'dim');
-      } else {
-        printText('ls: ' + arg + ": dossier introuvable. Tape ls.", 'err');
-      }
+      const dir = arg ? resolvePath(arg.replace(/\/+$/, '')) : CWD;
+      if (!dirExists(dir)) return printText('ls: ' + arg + ': dossier introuvable', 'err');
+      const e = dirEntries(dir);
+      const dirs = e.dirs.map(d => '<span style="color:var(--blue)">' + esc(d) + '/</span>');
+      const files = e.files.map(f => esc(f));
+      const lines = [];
+      if (dirs.length) lines.push('  ' + dirs.join('    '));
+      if (files.length) lines.push('  ' + files.join('    '));
+      if (!lines.length) lines.push('  (vide)');
+      print(lines.join('\n'), 'out');
+      printText("cat <fichier> pour lire · cd <dossier> pour entrer", 'dim');
     },
 
     cat: (arg) => {
-      const f = (arg || '').trim().toLowerCase();
-      if (!f) return printText('cat: précise un fichier (ex : cat about.txt)', 'dim');
-      if (f.startsWith('projets/')) {
-        const slug = f.slice(8);
-        const pr = PROFILE.projects.find(x => x.name.toLowerCase() === slug);
-        return pr ? printCard(pr) : printText('cat: projets/' + slug + ': introuvable (ls projets/)', 'err');
+      const raw = (arg || '').trim();
+      if (!raw) return printText('cat: précise un fichier (ex : cat about.txt)', 'dim');
+      const target = resolvePath(raw);
+      if (target.startsWith('projets/')) {
+        const slug = target.slice(8);
+        const pr = PROFILE.projects.find(x => String(x.name).toLowerCase() === slug);
+        return pr ? printCard(pr) : printText('cat: ' + raw + ': introuvable (ls)', 'err');
       }
-      if (f.startsWith('experiences/')) {
-        const slug = f.slice(12);
-        const x = PROFILE.experience.find(e => (e.role + ' ' + (e.org || '') + ' ' + e.period).toLowerCase().includes(slug));
-        return x ? printCard({ name: x.role, tag: x.period, desc: (x.org ? x.org + ' — ' : '') + x.desc, tech: '' }) : printText('cat: fichier introuvable (ls experiences/)', 'err');
+      if (target.startsWith('experiences/')) {
+        const slug = target.slice(12);
+        const x = PROFILE.experience.find(e => slugify(e.org || e.role) === slug);
+        return x ? printCard({ name: x.role, tag: x.period, desc: (x.org ? x.org + ' — ' : '') + x.desc, tech: '' })
+                 : printText('cat: ' + raw + ': introuvable (ls)', 'err');
       }
+      const base = target.split('/').pop();
       const map = {
         'about.txt': 'whoami', 'education.txt': 'education', 'skills.txt': 'skills',
         'certifications.txt': 'certifications', 'contact.txt': 'contact'
       };
-      if (f === 'readme.md') { print(bannerHTML()); COMMANDS.whoami(); return; }
-      if (f === 'patch-note.md' || f === 'patch_note.md') { COMMANDS.changelog(); return; }
-      const target = map[f];
-      if (!target) return printText('cat: ' + arg + ': fichier introuvable. Tape ls.', 'err');
-      COMMANDS[target]();
+      if (base === 'readme.md') { print(bannerHTML()); COMMANDS.whoami(); return; }
+      if (base === 'patch-note.md') { COMMANDS.changelog(); return; }
+      const dest = map[base];
+      if (!dest) return printText('cat: ' + raw + ': fichier introuvable. Tape ls.', 'err');
+      COMMANDS[dest]();
     },
 
     man: (arg) => {
@@ -1263,19 +1352,7 @@ const PROFILE = {
     if (e.key === 'Enter') { const v = input.value; input.value = ''; run(v); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); if (histIdx > 0) { histIdx--; input.value = HIST[histIdx] || ''; } }
     else if (e.key === 'ArrowDown') { e.preventDefault(); if (histIdx < HIST.length - 1) { histIdx++; input.value = HIST[histIdx] || ''; } else { histIdx = HIST.length; input.value = ''; } }
-    else if (e.key === 'Tab') {
-      e.preventDefault();
-      const v = input.value.trim().toLowerCase();
-      if (!v) return;
-      const match = Object.keys(COMMANDS).filter(c => c.startsWith(v));
-      if (match.length === 1) input.value = match[0] + ' ';
-      else if (match.length > 1) {
-        let prefix = match[0];
-        for (const m of match) { while (!m.startsWith(prefix)) prefix = prefix.slice(0, -1); }
-        if (prefix.length > v.length) input.value = prefix;
-        printText(match.join('  '), 'dim');
-      }
-    }
+    else if (e.key === 'Tab') { e.preventDefault(); tabComplete(); }
     else if (e.key === 'l' && e.ctrlKey) { e.preventDefault(); out.innerHTML = ''; }
   });
 

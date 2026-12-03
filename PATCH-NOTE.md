@@ -3,7 +3,7 @@
 **Version 2.0 · 3 décembre 2026**
 https://lem4d.github.io
 
-Un portfolio qui se visite comme un terminal : 31 commandes, une visite guidée en
+Un portfolio qui se visite comme un terminal : 33 commandes, une visite guidée en
 9 étapes pour les recruteurs, un seul fichier HTML, aucun framework.
 
 Mesures relevées sur la version en ligne : **63 675 octets** de HTML,
@@ -18,13 +18,18 @@ test, **0 dépendance JavaScript**.
 
 | Famille | Commandes |
 |---|---|
-| Navigation | `help`, `tour`, `banner`, `ls`, `cat`, `man`, `history`, `clear`, `changelog`, `exit` |
+| Navigation | `help`, `tour`, `banner`, `ls`, `cd`, `pwd`, `cat`, `man`, `history`, `clear`, `changelog`, `exit` |
 | Profil | `whoami`, `about`, `education`, `skills`, `projects`, `experience`, `certifications`, `ctf`, `veille` |
 | Liens | `links`, `contact`, `copy`, `resume` |
 | Live | `github` (API GitHub), `date`, `uname` |
 | Easter eggs | `sudo`, `nmap`, `hack`, `matrix`, `whoareyou` |
 
-- **Tab** complète la commande en cours, **↑/↓** rejoue l'historique.
+- **Système de fichiers virtuel** : `~` contient `projets/`, `experiences/` et les fichiers
+  `.txt`/`.md`. `cd projets`, `cd ..`, `cd /`, `pwd` ; le prompt affiche le dossier courant
+  (`~/projets`) et `ls` / `cat` suivent le répertoire.
+- **Tab** complète les commandes, puis les chemins : `cd pro⇥` → `projets/`,
+  `cat ab⇥` → `about.txt`, `cat pw⇥` dans `projets/` → `PWN_Kerberos`.
+  **↑/↓** rejoue l'historique.
 - **Chips** sous le terminal et **sidebar 01→09** : chaque section est accessible au clic.
 - **Liens profonds** : `/#projets`, `/#cv`, `/#formation`, `/#competences`, `/#experiences`,
   `/#accueil` — les alias français pointent vers les commandes correspondantes.
@@ -120,7 +125,7 @@ Réécriture complète, ton direct, sans superlatif ni formule marketing :
 
 ## Vérifications
 
-- 31 commandes exécutées, visite complète en 9 étapes : aucune erreur JavaScript.
+- 33 commandes exécutées, visite complète en 9 étapes : aucune erreur JavaScript.
 - `/#projets`, `/#cv`, `/#formation` : chaque alias ouvre la bonne commande.
 - Mobile 390 px : aucun débordement (`scrollWidth == clientWidth`).
 - `prefers-reduced-motion` : aucune animation bloquante, contenu immédiat.
