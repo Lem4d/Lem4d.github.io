@@ -1,0 +1,67 @@
+# Portfolio — Noah Froment (Lem4d)
+
+Portfolio personnel en un seul fichier HTML : un terminal interactif qui présente mon
+parcours, mes projets et mes preuves (CTF, bug bounty).
+
+**En ligne : [lem4d.github.io](https://lem4d.github.io)**
+
+## Le principe
+
+Le site se visite comme un terminal. On tape des commandes, on lit les réponses.
+Pour les recruteurs qui ne connaissent pas le shell, une visite guidée fait le tour
+à leur place, étape par étape.
+
+## Ce qu'il y a dedans
+
+- **Terminal** : `help`, `whoami`, `about`, `education`, `skills`, `projects`, `github`,
+  `experience`, `certifications`, `ctf`, `veille`, `contact`, `links`, `ls`, `cat`, `man`,
+  `resume`, `copy`, `banner`, `history`, `clear`
+- **Visite guidée** en 9 étapes, pilotée au clic, avec barre de progression
+- **Liens profonds** : `/#projects`, `/#cv`, `/#formation`, `/#ctf`
+- **Stats live** : GitHub et YesWeHack mis à jour toutes les 6 h par GitHub Actions
+  (`stats.json`) ; Root-Me relevé manuellement, son site bloquant les robots
+- **CV imprimable** : `resume` puis `Ctrl+P` donne une page propre
+- **Détails** : thème Frost (verre givré), sidebar, responsive jusqu'à 320 px,
+  `prefers-reduced-motion`, focus clavier visible
+- **Zéro dépendance** : pas de framework, pas de traceur, pas de build (hors Google Fonts)
+
+## Stack
+
+HTML, CSS et JavaScript vanilla. Un fichier `index.html` fait tout le site.
+Les stats passent par un petit script Python et un workflow GitHub Actions.
+
+## Lancer en local
+
+```bash
+python3 -m http.server 8080
+```
+
+Puis <http://localhost:8080>. Le fichier doit être servi en HTTP : ouvrir
+`index.html` en `file://` casse le chargement de `stats.json`.
+
+## Déploiement
+
+GitHub Pages sur la branche `main`, dossier racine. Le détail est dans
+[`README-DEPLOY.md`](README-DEPLOY.md).
+
+## Structure
+
+```
+index.html                 # le site (HTML + CSS + JS)
+404.html                   # même page pour toute URL inconnue
+stats.json                 # stats générées (GitHub, YesWeHack, Root-Me)
+scripts/fetch_stats.py     # récupération des stats
+.github/workflows/stats.yml # cron toutes les 6 h
+```
+
+## Liens
+
+- [LinkedIn](https://www.linkedin.com/in/noah-froment-cyber/)
+- [Root-Me](https://www.root-me.org/Lem4d)
+- [YesWeHack](https://yeswehack.com/hunters/lem4d)
+- [GitHub](https://github.com/Lem4d)
+
+## Licence
+
+Contenu personnel (textes, parcours, projets). Le code peut servir de base,
+mais merci de ne pas réutiliser le contenu biographique.
