@@ -437,7 +437,8 @@
     .side .s-tour { margin-top: 14px; }
     .side .s-contact { margin-top: 14px; }
     .terminal-wrap { margin: 10px 20px 0; }
-    .tourbar { margin: 10px 20px 0; }
+    .tourbar { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 60; margin: 0; }
+    body.touring { padding-bottom: 104px; }
     footer { margin: 18px 20px 26px; }
   }
 
@@ -586,7 +587,7 @@ const PROFILE = {
   yeswehack: "https://yeswehack.com/hunters/lem4d",
   permis: "Permis B",
 
-  whoami: "Je m'appelle Noah Froment. J'ai fait un BTS SIO SISR à Tours, puis un DEC en Techniques de l'informatique au Québec, et j'ai été admis en Bachelor 3 Cybersécurité à l'École 2600 pour la rentrée 2027. Cette année, je travaille en intérim et je continue à pratiquer sur des labs et des projets perso. Je cherche une alternance pour 2027-2028 en administration systèmes et réseaux, avec ce qu'il faut de SOC : supervision, détection d'incidents, durcissement. Je travaille sous Windows Server et Linux, et j'aime autant écrire une procédure propre que passer une soirée à comprendre pourquoi un VLAN ne monte pas.",
+  whoami: "Je m'appelle Noah Froment. J'ai fait un BTS SIO SISR à Tours, puis un DEC en Techniques de l'informatique au Québec, et j'ai été admis en Bachelor 3 Cybersécurité à l'École 2600 pour la rentrée 2027. Cette année, je travaille en intérim et je continue à m'entraîner sur des labs et des projets perso. Je cherche une alternance pour 2027-2028 en administration systèmes et réseaux, avec une composante SOC : supervision, détection d'incidents, durcissement. Je travaille sous Windows Server et Linux, et j'aime autant écrire une procédure propre que passer une soirée à comprendre pourquoi un VLAN ne monte pas.",
 
   education: [
     { period: "2027 — 2028", title: "Bachelor 3 Cybersécurité — Administrateur d'infrastructures sécurisées", school: "École 2600, Paris", detail: "Cybersécurité, cloud et infrastructures sécurisées. Formation en alternance à partir de la rentrée 2027 : mise en production, supervision, analyse du niveau de sécurité et traitement des incidents." },
@@ -749,7 +750,7 @@ const PROFILE = {
     ['cat',            'lire un fichier (ex : cat about.txt)'],
     ["man",            "le manuel d'une commande (ex : man tour)"],
     ['resume',         'CV en une page, prêt à imprimer'],
-    ['copy',           'copie email, github ou l’URL'],
+    ['copy',           "copie email, github ou l'URL"],
     ['banner',         'réaffiche la bannière'],
     ['history',        'commandes déjà tapées'],
     ['clear',          'nettoie l’écran'],
@@ -805,7 +806,18 @@ const PROFILE = {
         PROFILE.projects.forEach(printCard);
         return;
       }
-      printText('Connexion à l’API GitHub…', 'dim');
+      try {
+        const rs = await fetch('stats.json?t=' + Date.now(), { cache: 'no-store' });
+        if (rs.ok) {
+          const st = await rs.json();
+          const g = st.sources && st.sources.github;
+          if (g) {
+            const maj = new Date(st.updated).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+            printText(g.public_repos + ' dépôts publics · ' + g.followers + ' follower' + (g.followers > 1 ? 's' : '') + ' · ' + g.stars + ' étoile' + (g.stars > 1 ? 's' : '') + ' — maj ' + maj, 'dim');
+          }
+        }
+      } catch (e) { /* stats.json absent : on continue avec l'API */ }
+      printText("Connexion à l'API GitHub…", 'dim');
       try {
         const res = await fetch('https://api.github.com/users/' + encodeURIComponent(PROFILE.githubUser) + '/repos?sort=updated&per_page=6');
         if (res.status === 403) throw new Error('HTTP 403 — limite de requêtes api.github.com atteinte, réessaie dans quelques minutes');
@@ -854,7 +866,7 @@ const PROFILE = {
         { label: 'Root-Me', link: PROFILE.rootme,
           text: (rm && rm.points) ? nf(rm.points) + ' points, ' + rm.challenges + ' challenges validés, ' + nf(rm.rank) + 'e au classement.' : PROFILE.ctf[0].text },
         { label: 'YesWeHack', link: PROFILE.yeswehack,
-          text: (ywh && ywh.reports) ? ywh.reports + ' reports, ' + nf(ywh.points) + ' points, rang ' + nf(ywh.rank) + '.' : PROFILE.ctf[1].text },
+          text: (ywh && ywh.reports) ? ywh.reports + ' reports, ' + nf(ywh.points) + ' points, rang ' + nf(ywh.rank) + ' — dont CWE-235 et CWE-502 validées.' : PROFILE.ctf[1].text },
         PROFILE.ctf[2],
         PROFILE.ctf[3],
       ];
@@ -862,7 +874,7 @@ const PROFILE = {
       if (st) {
         const d = st.updated ? new Date(st.updated).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : '—';
         const drm = (rm && rm.updated) ? ' · Root-Me relevé le ' + new Date(rm.updated).toLocaleDateString('fr-FR') : '';
-        printText('Chiffres au ' + d + drm + ' · GitHub et YesWeHack se mettent à jour toutes les 6 h.', 'dim');
+        printText('YesWeHack au ' + d + drm + ' · mise à jour automatique toutes les 6 h ; Root-Me est relevé à la main.', 'dim');
       }
     },
 
@@ -920,7 +932,7 @@ const PROFILE = {
         PROFILE.projects.forEach(pr => print('  <span style="color:var(--blue)">' + esc(pr.name) + '</span>  <span style="color:var(--muted-2)">' + esc(pr.tag) + '</span>'));
         printText('cat projets/<nom> pour ouvrir la fiche', 'dim');
       } else if (d === 'experiences' || d === 'experience') {
-        PROFILE.experience.forEach(x => print('  <span style="color:var(--blue)">' + esc(x.period) + '</span>  ' + esc(x.role)));
+        PROFILE.experience.forEach(x => print('  <span style="color:var(--blue)">' + esc(x.period) + '</span>  ' + esc(x.role) + (x.org ? ' <span style="color:var(--muted-2)">— ' + esc(x.org) + '</span>' : '')));
         printText('(détail complet : experience)', 'dim');
       } else {
         printText('ls: ' + arg + ": dossier introuvable. Tape ls.", 'err');
@@ -937,7 +949,7 @@ const PROFILE = {
       }
       if (f.startsWith('experiences/')) {
         const slug = f.slice(12);
-        const x = PROFILE.experience.find(e => e.role.toLowerCase().includes(slug));
+        const x = PROFILE.experience.find(e => (e.role + ' ' + (e.org || '') + ' ' + e.period).toLowerCase().includes(slug));
         return x ? printCard({ name: x.role, tag: x.period, desc: (x.org ? x.org + ' — ' : '') + x.desc, tech: '' }) : printText('cat: fichier introuvable (ls experiences/)', 'err');
       }
       const map = {
@@ -1061,7 +1073,7 @@ const PROFILE = {
         clearInterval(iv);
         cv.style.opacity = '0';
         setTimeout(() => cv.remove(), 650);
-        printText("…retour à la réalité. Le vert te va bien.", 'ok');
+        printText("…retour à la réalité. Le bleu te va bien.", 'ok');
       }, 4200);
     },
     exit: () => {
@@ -1168,6 +1180,11 @@ const PROFILE = {
     tourNextBtn.textContent = 'Étape suivante →';
     printText("┌ Visite guidée : je déroule l'essentiel, tu cliques quand tu as lu. Rien ne presse.", 'ok');
     printText('└ ' + TOUR_STEPS.length + ' étapes, environ 40 secondes en tout. « Quitter » rend le terminal.', 'dim');
+    document.body.classList.add('touring');
+    if (window.innerWidth < 900) {
+      const term = document.querySelector('.terminal');
+      if (term) term.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    }
     await tourShowStep(0);
   }
 
@@ -1177,6 +1194,7 @@ const PROFILE = {
     tourBusy = false;
     input.disabled = false;
     tourbar.hidden = true;
+    document.body.classList.remove('touring');
     if (message) printText(message, 'ok');
     if (window.matchMedia('(pointer: fine)').matches) input.focus({ preventScroll: true });
   }
@@ -1197,7 +1215,7 @@ const PROFILE = {
   });
   document.addEventListener('keydown', (e) => {
     if (!tourActive) return;
-    if (e.key === 'ArrowRight' && !e.target.closest('input')) { e.preventDefault(); tourNext(); }
+    if (e.key === 'ArrowRight' && !(e.target instanceof Element && e.target.closest('input'))) { e.preventDefault(); tourNext(); }
     if (e.key === 'Escape') { e.preventDefault(); endTour('— visite interrompue. —'); }
   });
   COMMANDS.tour = startTour;

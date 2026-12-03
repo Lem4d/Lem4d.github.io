@@ -41,3 +41,10 @@ Remplace `index.html` dans le repo (Add file → Upload files) : Pages republie 
 - Aucune dépendance locale : seule Google Fonts est chargée en externe.
 - Le téléphone n'est pas affiché sur le site (CV uniquement).
 - Liens profonds : `/portfolio/#projets`, `/#cv`, `/#formation` fonctionnent.
+
+## Stats automatiques
+
+`stats.json` est mis à jour par `.github/workflows/stats.yml` toutes les 6 heures :
+GitHub (API) et YesWeHack (page publique) sont rafraîchis automatiquement.
+Root-Me bloque les robots (Anubis) : ses chiffres gardent la date du dernier relevé manuel.
+Le site lit `stats.json` au chargement de la commande `ctf`.
