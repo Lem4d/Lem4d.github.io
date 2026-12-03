@@ -66,27 +66,6 @@ def rootme():
     return out
 
 
-def badge_svg(label, value, color="#7dd3fc", text_color="#06121c"):
-    """Badge type shields, flat-square, texte en majuscules."""
-    cw = 7.9
-    lw = round(len(label) * cw) + 16
-    vw = round(len(value) * cw) + 16
-    total = lw + vw
-    return (
-        '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="20" role="img" '
-        'aria-label="%s : %s">\n'
-        '<rect width="%d" height="20" rx="3" fill="#555"/>\n'
-        '<rect x="%d" width="%d" height="20" rx="3" fill="%s"/>\n'
-        '<rect x="%d" width="4" height="20" fill="%s"/>\n'
-        '<g font-family="Verdana,DejaVu Sans,sans-serif" font-size="11" '
-        'text-anchor="middle">\n'
-        '<text x="%.1f" y="14" fill="#ffffff">%s</text>\n'
-        '<text x="%.1f" y="14" fill="%s">%s</text>\n'
-        '</g>\n</svg>\n'
-    ) % (total, label, value, total, lw, vw, color, lw, color,
-         lw / 2.0, label, lw + vw / 2.0, text_color, value)
-
-
 def fr_date(iso):
     d = datetime.datetime.fromisoformat(iso.replace("Z", "+00:00"))
     return "%02d %s %d" % (d.day, MOIS[d.month - 1], d.year)
@@ -113,11 +92,16 @@ def main():
     prev.update({"updated": now, "sources": src})
     open(path, "w", encoding="utf-8").write(json.dumps(prev, ensure_ascii=False, indent=2) + "\n")
 
+    # badge « dernier commit » : JSON lu par shields (/endpoint)
     try:
         iso = last_commit_date()
         os.makedirs("badges", exist_ok=True)
-        open("badges/dernier-commit.svg", "w", encoding="utf-8").write(
-            badge_svg("DERNIER COMMIT", fr_date(iso).upper()))
+        json.dump(
+            {"schemaVersion": 1, "label": "DERNIER COMMIT",
+             "message": fr_date(iso).upper(), "color": "7dd3fc"},
+            open("badges/dernier-commit.json", "w", encoding="utf-8"),
+            ensure_ascii=False, indent=2)
+        open("badges/dernier-commit.json", "a", encoding="utf-8").write("\n")
         print("badge ok", fr_date(iso))
     except Exception as e:
         print("badge échec:", e, file=sys.stderr)
