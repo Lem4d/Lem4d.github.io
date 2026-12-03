@@ -20,16 +20,16 @@ Site statique en un seul fichier (index.html) : terminal interactif, thèmes, vi
 
 4. Attends ~1 minute, recharge la page Settings → Pages :
    ton site est en ligne sur
-   **https://FRTDev.github.io/portfolio/**
+   **https://lem4d.github.io/**
 
 ## Variante URL racine (https://frtdev.github.io)
 
-Nomme le repo `FRTDev.github.io` (au lieu de `portfolio`) : le site sera servi à la racine.
+Nomme le repo `Lem4d.github.io` (au lieu de `portfolio`) : le site sera servi à la racine.
 
 ## Domaine perso (plus tard)
 
 Settings → Pages → Custom domain → `noahfroment.fr` (ou autre).
-Chez ton registrar : CNAME `www` → `FRTDev.github.io`, et les 4 A records GitHub
+Chez ton registrar : CNAME `www` → `Lem4d.github.io`, et les 4 A records GitHub
 pour le domaine nu (185.199.108.153, .109.153, .110.153, .111.153).
 
 ## Mise à jour
