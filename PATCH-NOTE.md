@@ -3,7 +3,7 @@
 **Version 2.0 · 3 décembre 2026**
 https://lem4d.github.io
 
-Un portfolio qui se visite comme un terminal : 30 commandes, une visite guidée en
+Un portfolio qui se visite comme un terminal : 31 commandes, une visite guidée en
 9 étapes pour les recruteurs, un seul fichier HTML, aucun framework.
 
 Mesures relevées sur la version en ligne : **63 675 octets** de HTML,
@@ -18,7 +18,7 @@ test, **0 dépendance JavaScript**.
 
 | Famille | Commandes |
 |---|---|
-| Navigation | `help`, `tour`, `banner`, `ls`, `cat`, `man`, `history`, `clear`, `exit` |
+| Navigation | `help`, `tour`, `banner`, `ls`, `cat`, `man`, `history`, `clear`, `changelog`, `exit` |
 | Profil | `whoami`, `about`, `education`, `skills`, `projects`, `experience`, `certifications`, `ctf`, `veille` |
 | Liens | `links`, `contact`, `copy`, `resume` |
 | Live | `github` (API GitHub), `date`, `uname` |
@@ -32,6 +32,7 @@ test, **0 dépendance JavaScript**.
   raccourcis `→` et `Échap`, bouton « Recommencer ↺ » à la fin.
 - **`copy`** copie l'email, le profil GitHub ou l'URL du site dans le presse-papiers.
 - **`resume`** produit une page propre à imprimer (`Ctrl+P` / `⌘P`).
+- **`changelog`** affiche ce patch note dans le terminal, lu depuis `PATCH-NOTE.md` (alias `/#patchnote`, `cat PATCH-NOTE.md`).
 
 ## 2. Animations
 
@@ -119,7 +120,7 @@ Réécriture complète, ton direct, sans superlatif ni formule marketing :
 
 ## Vérifications
 
-- 30 commandes exécutées, visite complète en 9 étapes : aucune erreur JavaScript.
+- 31 commandes exécutées, visite complète en 9 étapes : aucune erreur JavaScript.
 - `/#projets`, `/#cv`, `/#formation` : chaque alias ouvre la bonne commande.
 - Mobile 390 px : aucun débordement (`scrollWidth == clientWidth`).
 - `prefers-reduced-motion` : aucune animation bloquante, contenu immédiat.

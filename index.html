@@ -757,10 +757,11 @@ const PROFILE = {
     ['banner',         'réaffiche la bannière'],
     ['history',        'commandes déjà tapées'],
     ['clear',          'nettoie l’écran'],
+    ['changelog',      'patch note complet du site'],
   ];
 
   // alias pour les liens profonds (…#projets, #cv…)
-  const ALIASES = { projets: 'projects', experiences: 'experience', competences: 'skills', formation: 'education', cv: 'resume', accueil: 'banner', stage: 'experience' };
+  const ALIASES = { projets: 'projects', experiences: 'experience', competences: 'skills', formation: 'education', cv: 'resume', accueil: 'banner', stage: 'experience', patchnote: 'changelog', notes: 'changelog', journal: 'changelog' };
 
   const COMMANDS = {
     help: () => {
@@ -926,13 +927,28 @@ const PROFILE = {
 
     clear: () => { out.innerHTML = ''; },
 
+    changelog: async () => {
+      printText('Patch note — v2.0', 'ok');
+      try {
+        const r = await fetch('PATCH-NOTE.md?t=' + Date.now(), { cache: 'no-store' });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const md = await r.text();
+        print('<pre style="white-space:pre-wrap;font-size:12.5px;line-height:1.65;color:var(--text-2);margin:4px 0">' + esc(md) + '</pre>');
+        printText('source : github.com/Lem4d/Lem4d.github.io/blob/main/PATCH-NOTE.md', 'dim');
+      } catch (e) {
+        printText('Patch note indisponible (' + e.message + ').', 'warn');
+        printText('github.com/Lem4d/Lem4d.github.io/blob/main/PATCH-NOTE.md', 'dim');
+      }
+    },
+
     ls: (arg) => {
       const d = (arg || '').replace(/\/$/, '').toLowerCase();
       if (!d) {
         print(
           '<span style="color:var(--blue)">projets/</span>            <span style="color:var(--blue)">experiences/</span>\n' +
           '  about.txt           education.txt       skills.txt\n' +
-          '  certifications.txt  contact.txt         README.md', 'out');
+          '  certifications.txt  contact.txt         README.md\n' +
+          '  PATCH-NOTE.md', 'out');
         printText("cat <fichier> pour lire · ls projets/ pour lister les projets", 'dim');
       } else if (d === 'projets' || d === 'projects') {
         PROFILE.projects.forEach(pr => print('  <span style="color:var(--blue)">' + esc(pr.name) + '</span>  <span style="color:var(--muted-2)">' + esc(pr.tag) + '</span>'));
@@ -963,6 +979,7 @@ const PROFILE = {
         'certifications.txt': 'certifications', 'contact.txt': 'contact'
       };
       if (f === 'readme.md') { print(bannerHTML()); COMMANDS.whoami(); return; }
+      if (f === 'patch-note.md' || f === 'patch_note.md') { COMMANDS.changelog(); return; }
       const target = map[f];
       if (!target) return printText('cat: ' + arg + ': fichier introuvable. Tape ls.', 'err');
       COMMANDS[target]();
