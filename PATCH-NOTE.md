@@ -25,8 +25,9 @@ test, **0 dépendance JavaScript**.
 | Easter eggs | `sudo`, `nmap`, `hack`, `matrix`, `whoareyou` |
 
 - **Système de fichiers virtuel** : `~` contient `projets/`, `experiences/` et les fichiers
-  `.txt`/`.md`. `cd projets`, `cd ..`, `cd /`, `pwd` ; le prompt affiche le dossier courant
-  (`~/projets`) et `ls` / `cat` suivent le répertoire.
+  `.txt`/`.md`. Chaque projet est un dossier (`projets/arduino-rpi-sensor-hub/`) avec
+  `README.md` (la fiche) et `lien.txt` (l'URL du dépôt). `cd`, `cd ..`, `cd /`, `pwd` ;
+  `cd` est silencieux, le prompt affiche le dossier courant, `ls` et `cat` suivent le répertoire.
 - **Tab** complète les commandes, puis les chemins : `cd pro⇥` → `projets/`,
   `cat ab⇥` → `about.txt`, `cat pw⇥` dans `projets/` → `PWN_Kerberos`.
   **↑/↓** rejoue l'historique.
