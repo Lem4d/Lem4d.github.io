@@ -693,8 +693,15 @@ const PROFILE = {
 
   function dirEntries(dir) {
     if (dir === '') return { dirs: ['projets', 'experiences'], files: HOME_FILES.slice() };
-    if (dir === 'projets') return { dirs: [], files: projectNames() };
+    if (dir === 'projets') return { dirs: projectNames(), files: [] };
     if (dir === 'experiences') return { dirs: [], files: expNames() };
+    const pm = dir.match(/^projets\/([^/]+)$/);
+    if (pm) {
+      const pr = PROFILE.projects.find(x => String(x.name).toLowerCase() === pm[1]);
+      return { dirs: [], files: pr && pr.link ? ['README.md', 'lien.txt'] : ['README.md'] };
+    }
+    const em = dir.match(/^experiences\/([^/]+)$/);
+    if (em) return { dirs: [], files: ['README.md'] };
     return { dirs: [], files: [] };
   }
   function dirExists(p) {
@@ -1030,7 +1037,6 @@ const PROFILE = {
       if (!dirExists(target)) return printText('cd: ' + (raw || '~') + ': dossier introuvable (essaye ls)', 'err');
       CWD = target;
       updatePrompt();
-      printText(promptPath(), 'dim');
     },
 
     ls: (arg) => {
@@ -1051,14 +1057,18 @@ const PROFILE = {
       const raw = (arg || '').trim();
       if (!raw) return printText('cat: précise un fichier (ex : cat about.txt)', 'dim');
       const target = resolvePath(raw);
-      if (target.startsWith('projets/')) {
-        const slug = target.slice(8);
-        const pr = PROFILE.projects.find(x => String(x.name).toLowerCase() === slug);
-        return pr ? printCard(pr) : printText('cat: ' + raw + ': introuvable (ls)', 'err');
+      const pm = target.match(/^projets\/([^/]+)(?:\/(readme\.md|lien\.txt))?$/);
+      if (pm) {
+        const pr = PROFILE.projects.find(x => String(x.name).toLowerCase() === pm[1]);
+        if (!pr) return printText('cat: ' + raw + ': introuvable (ls)', 'err');
+        if (pm[2] === 'lien.txt') {
+          return pr.link ? print(esc(pr.link)) : printText('pas de lien public pour ce projet.', 'dim');
+        }
+        return printCard(pr);
       }
-      if (target.startsWith('experiences/')) {
-        const slug = target.slice(12);
-        const x = PROFILE.experience.find(e => slugify(e.org || e.role) === slug);
+      const em = target.match(/^experiences\/([^/]+)(?:\/readme\.md)?$/);
+      if (em) {
+        const x = PROFILE.experience.find(e => slugify(e.org || e.role) === em[1]);
         return x ? printCard({ name: x.role, tag: x.period, desc: (x.org ? x.org + ' — ' : '') + x.desc, tech: '' })
                  : printText('cat: ' + raw + ': introuvable (ls)', 'err');
       }
@@ -1358,7 +1368,9 @@ const PROFILE = {
 
   screen.addEventListener('click', (e) => {
     if (tourActive) return;
-    if (!e.target.closest('a') && !e.target.closest('.card') && !e.target.closest('.pane')) input.focus();
+    if (e.target.closest('a')) return;
+    if (String(window.getSelection())) return;
+    input.focus();
   });
 
   document.querySelectorAll('.chip, #side [data-cmd]').forEach(ch => {
