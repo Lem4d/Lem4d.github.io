@@ -5,11 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Noah Froment — Portfolio Cybersécurité</title>
 <meta name="description" content="Portfolio de Noah Froment (Lem4d), admis en B3 Cybersécurité à l'École 2600. Alternance 2027-2028 : administration systèmes et réseaux sécurisés, ouverture SOC.">
+<link rel="canonical" href="https://lem4d.github.io/">
 <meta name="theme-color" content="#05060a">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Noah Froment — Portfolio Cybersécurité">
-<meta property="og:description" content="Le portfolio de Noah Froment : un terminal, du vrai contenu, et une visite guidée pour les recruteurs.">>
-<meta name="twitter:card" content="summary">
+<meta property="og:description" content="Le portfolio de Noah Froment : un terminal, du vrai contenu, et une visite guidée pour les recruteurs.">
+<meta property="og:url" content="https://lem4d.github.io/">
+<meta property="og:site_name" content="Noah Froment — Portfolio">
+<meta property="og:image" content="https://lem4d.github.io/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lem4d.github.io/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230c1320'/%3E%3Cpath d='M14 22l12 10-12 10' stroke='%2300d992' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='32' y='40' width='16' height='6' rx='3' fill='%2300d992'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -512,7 +520,7 @@
 
 <div class="status-strip"><span class="dot"></span><span id="st-avail">Disponible pour stage / alternance</span></div>
 
-<div class="terminal-wrap">
+<div class="terminal-wrap" role="main">
   <div class="terminal" role="application" aria-label="Terminal du portfolio de Lem4d">
     <div class="titlebar">
       <div class="lights">
@@ -538,7 +546,7 @@
 
   <div class="tourbar" id="tourbar" hidden>
     <div class="tb-progress" aria-hidden="true"><span class="tb-fill" id="tour-fill"></span></div>
-    <div class="tb-meta" id="tour-meta">Étape 1 / 7</div>
+    <div class="tb-meta" id="tour-meta">Étape 1 / 9</div>
     <div class="tb-actions">
       <button id="tour-next" type="button">Étape suivante →</button>
       <button id="tour-stop" type="button">Quitter</button>
@@ -560,17 +568,27 @@
 </div>
 
 <footer>
-  <span class="bar">────────</span> © 2026 Noah Froment (Lem4d). Site écrit à la main : un fichier, zéro framework, zéro traceur. <span class="bar">────────</span>
+  <span class="bar">────────</span> © 2026 Noah Froment (Lem4d). Site écrit à la main : zéro framework, zéro build, zéro traceur. <span class="bar">────────</span>
 </footer>
 
 <script>
-/* ================================================================
-   ██████  PROFILE — ✎ À PERSONNALISER : TOUT TON CONTENU EST ICI
-   ================================================================
-   Le pseudo est "Lem4d" partout (prompt, bannière, titre).
-   Modifie uniquement cet objet : le terminal, la barre du haut,
-   les liens et la commande `github` se mettent à jour automatiquement.
-================================================================ */
+/* ============================================================================
+   PORTFOLIO — MOTEUR DU TERMINAL
+   ----------------------------------------------------------------------------
+   Organisation du fichier :
+     1. PROFILE              données du portfolio (seule partie à éditer)
+     2. Constantes           textes, chemins, alias, étapes
+     3. Utilitaires          fonctions pures (échappement, dates, slug)
+     4. FileSystem           arborescence virtuelle : ~, projets/, experiences/
+     5. Renderer             écriture dans #output (lignes, cartes, bannière)
+     6. History              historique des commandes (↑ / ↓)
+     7. Commands             registre des commandes, groupées par domaine
+     8. Terminal             saisie, exécution, complétion (Tab)
+     9. Tour                 visite guidée pour les recruteurs
+    10. Boot                 séquence d'accueil + liens profonds
+   Aucune dépendance, aucun build, aucun traceur.
+   ========================================================================== */
+
 const PROFILE = {
   name: "Noah Froment",
   handle: "lem4d",
@@ -626,9 +644,9 @@ const PROFILE = {
   ],
 
   experience: [
-    { period: "2026 — 2027", role: "Intérim & projets personnels", org: "", desc: "Missions d'intérim, en parallèle de projets personnels : CTF, labs de test d'intrusion et développement." },
-    { period: "2025", role: "Stagiaire — administration systèmes & réseaux", org: "Audilab Ressource, Saint-Pierre-des-Corps", desc: "J'ai monté un serveur FOG sous Hyper-V pour le déploiement des postes : masters, mise en production, guide d'utilisation et procédure de mise à jour. J'ai aussi installé Zabbix pour superviser les équipements, avec tableaux de bord et alertes. La solution a été gardée et reprise au siège après mon départ." },
-    { period: "2024", role: "Stagiaire — support & administration système", org: "Armatis, Tauxigny", desc: "Support au quotidien : 10 à 20 tickets par jour, déploiement de postes Windows, gestion des comptes et des droits, dépannage réseau et durcissement des postes." },
+    { period: "2026 — 2027", role: "Intérim & projets personnels", org: "", slug: "interim", desc: "Missions d'intérim, en parallèle de projets personnels : CTF, labs de test d'intrusion et développement." },
+    { period: "2025", role: "Stagiaire — administration systèmes & réseaux", org: "Audilab Ressource, Saint-Pierre-des-Corps", slug: "audilab", desc: "J'ai monté un serveur FOG sous Hyper-V pour le déploiement des postes : masters, mise en production, guide d'utilisation et procédure de mise à jour. J'ai aussi installé Zabbix pour superviser les équipements, avec tableaux de bord et alertes. La solution a été gardée et reprise au siège après mon départ." },
+    { period: "2024", role: "Stagiaire — support & administration système", org: "Armatis, Tauxigny", slug: "armatis", desc: "Support au quotidien : 10 à 20 tickets par jour, déploiement de postes Windows, gestion des comptes et des droits, dépannage réseau et durcissement des postes." },
   ],
 
   certifications: [
@@ -654,780 +672,1346 @@ const PROFILE = {
   contactNote: "Le plus simple : un email. Je réponds sous 24 h et j'envoie mon CV en PDF si besoin.",
 };
 
-/* ================================================================
-   MOTEUR DU TERMINAL — pas besoin d'éditer en dessous
-================================================================ */
 (function () {
-  const out  = document.getElementById('output');
-  const screen = document.getElementById('screen');
-  const input = document.getElementById('cmd');
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-  const pad = (s, n) => (s + ' '.repeat(n)).slice(0, n);
+  'use strict';
 
-  // --- Remplissage de la barre du haut depuis PROFILE ---
-  if (window.matchMedia('(max-width: 640px)').matches) input.placeholder = "tape 'help' ou 'tour'";
-  document.getElementById('st-avail').textContent = PROFILE.statusLine;
-  const links = document.getElementById('tb-links');
-  const addLink = (href, label) => {
-    if (!href) return;
-    const a = document.createElement('a');
-    a.href = href; a.textContent = label; a.target = '_blank'; a.rel = 'noopener';
-    links.appendChild(a);
-  };
-  if (PROFILE.githubUser) addLink('https://github.com/' + PROFILE.githubUser, 'GitHub');
-  if (PROFILE.linkedin)   addLink(PROFILE.linkedin, 'LinkedIn');
-  if (PROFILE.rootme)     addLink(PROFILE.rootme, 'Root-Me');
-  if (PROFILE.email)      addLink('mailto:' + PROFILE.email, 'Email');
+  /* ==========================================================================
+     1. CONSTANTES
+     ========================================================================== */
 
-  // --- Utilitaires ---
-  const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-  const PROMPT = '<span class="pbox">└─</span><span class="pu">$</span> ';
+  const PROMPT_HTML = '<span class="pbox">└─</span><span class="pu">$</span> ';
 
-  // --- Mini système de fichiers (répertoires virtuels) ---
-  const HOME_FILES = ['about.txt', 'education.txt', 'skills.txt', 'certifications.txt', 'contact.txt', 'README.md', 'PATCH-NOTE.md'];
-  const slugify = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-  const projectNames = () => PROFILE.projects.map(p => String(p.name));
-  const expNames = () => PROFILE.experience.map(x => slugify(x.org || x.role));
-  let CWD = '';
-
-  function dirEntries(dir) {
-    if (dir === '') return { dirs: ['projets', 'experiences'], files: HOME_FILES.slice() };
-    if (dir === 'projets') return { dirs: projectNames(), files: [] };
-    if (dir === 'experiences') return { dirs: [], files: expNames() };
-    const pm = dir.match(/^projets\/([^/]+)$/);
-    if (pm) {
-      const pr = PROFILE.projects.find(x => String(x.name).toLowerCase() === pm[1]);
-      return { dirs: [], files: pr && pr.link ? ['README.md', 'lien.txt'] : ['README.md'] };
-    }
-    const em = dir.match(/^experiences\/([^/]+)$/);
-    if (em) return { dirs: [], files: ['README.md'] };
-    return { dirs: [], files: [] };
-  }
-  function dirExists(p) {
-    if (p === '' || p === 'projets' || p === 'experiences') return true;
-    if (p.startsWith('projets/')) return projectNames().some(n => n.toLowerCase() === p.slice(8));
-    if (p.startsWith('experiences/')) return expNames().some(n => slugify(n) === p.slice(12));
-    return false;
-  }
-  function resolvePath(arg) {
-    let p = String(arg || '').trim();
-    if (!p || p === '~' || p === '/') return '';
-    p = p.replace(/^~\/?/, '');
-    if (!p.startsWith('/')) p = (CWD ? CWD + '/' : '') + p;
-    const out = [];
-    for (const seg of p.split('/')) {
-      if (!seg || seg === '.') continue;
-      if (seg === '..') { out.pop(); continue; }
-      out.push(seg.toLowerCase());
-    }
-    return out.join('/');
-  }
-  function promptPath() { return CWD ? '~/' + CWD : '~'; }
-  function updatePrompt() {
-    const el = document.querySelector('.pp');
-    if (el) el.textContent = promptPath();
-  }
-
-  function tabComplete() {
-    const value = input.value;
-    const m = value.match(/^(\S+)(\s+)(\S*)$/);
-    if (!m) {
-      const v = value.trim().toLowerCase();
-      if (!v) return;
-      const match = Object.keys(COMMANDS).filter(c => c.startsWith(v)).sort();
-      if (match.length === 1) { input.value = match[0] + ' '; return; }
-      if (match.length > 1) {
-        let pre = match[0];
-        for (const c of match) while (!c.startsWith(pre)) pre = pre.slice(0, -1);
-        if (pre.length > v.length) input.value = pre;
-        printText(match.join('  '), 'dim');
-      }
-      return;
-    }
-    const cmd = m[1].toLowerCase();
-    const prefix = m[3];
-    if (!['cd', 'cat', 'ls', 'man'].includes(cmd)) return;
-    let candidates = [];
-    if (cmd === 'man') {
-      candidates = Object.keys(COMMANDS).filter(c => c.startsWith(prefix.toLowerCase())).sort();
-    } else {
-      const e = dirEntries(CWD);
-      const dirs = e.dirs.map(d => d + '/');
-      candidates = (cmd === 'cd' ? dirs : dirs.concat(e.files))
-        .filter(x => x.toLowerCase().startsWith(prefix.toLowerCase()));
-      if (cmd === 'cd' && prefix.startsWith('.')) candidates.unshift('..');
-    }
-    if (!candidates.length) return;
-    if (candidates.length === 1) {
-      const c = candidates[0];
-      input.value = m[1] + m[2] + c + (c.endsWith('/') ? '' : ' ');
-      return;
-    }
-    let pre = candidates[0];
-    for (const c of candidates) while (!c.startsWith(pre)) pre = pre.slice(0, -1);
-    if (pre.length > prefix.length) input.value = m[1] + m[2] + pre;
-    printText(candidates.join('  '), 'dim');
-  }
-
-  // --- Sidebar : identité + contact depuis PROFILE ---
-  const sideName = document.querySelector('#side .s-name');
-  if (sideName) {
-    sideName.textContent = PROFILE.name;
-    document.querySelector('#side .s-role').textContent = PROFILE.role;
-    document.getElementById('side-status').textContent = PROFILE.statusLine;
-  }
-
-  function print(html, cls) {
-    const div = document.createElement('div');
-    div.className = 'line ' + (cls || 'out');
-    div.innerHTML = html;
-    out.appendChild(div);
-    screen.scrollTop = screen.scrollHeight;
-    return div;
-  }
-  function printText(text, cls) { print(esc(text), cls); }
-  function printCard(c) {
-    const link = c.link ? ' <a href="' + esc(c.link) + '" target="_blank" rel="noopener">→ ' + esc(c.linkLabel || 'voir le projet') + '</a>' : '';
-    print(
-      '<div class="card">' +
-        '<div class="card-head">' +
-          '<span class="card-title">' + esc(c.name) + '</span>' +
-          (c.tag ? '<span class="card-tag">' + esc(c.tag) + '</span>' : '') +
-        '</div>' +
-        (c.desc ? '<div class="card-body">' + esc(c.desc) + '</div>' : '') +
-        (c.tech ? '<div class="card-tech">' + esc(c.tech) + '</div>' : '') +
-        (c.link ? '<span class="card-link">' + link + '</span>' : '') +
-      '</div>'
-    );
-  }
-  function meter(pct, label) {
-    const div = print('<span class="meter"><span class="fill" style="--w:' + pct + '%"></span></span> <span style="color:var(--muted-2)">' + esc(label) + '</span>', 'dim');
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      div.querySelector('.meter').classList.add('on');
-    }));
-  }
-
-  // --- Bannière ---
-  function bannerHTML() {
-    return (
-      '<div class="banner">' +
-        '<div class="banner-name">' + esc(PROFILE.name) + '<span class="k">@</span>' + esc(PROFILE.handle) + '</div>' +
-        '<div class="banner-role">' + esc(PROFILE.role) + '</div>' +
-        '<div class="banner-status"><span class="on">●</span> ' + esc(PROFILE.statusLine) + '</div>' +
-      '</div>'
-    );
-  }
-
-  // --- Commandes ---
-  const HELP_ENTRIES = [
-    ['tour',          'visite guidée, une étape à la fois'],
-    ['help',           'cette liste'],
-    ['whoami',         'qui je suis, en deux mots'],
-    ['about',          'la version longue'],
-    ['education',      'mon parcours'],
-    ['skills',         'compétences, par domaine'],
-    ['projects',       'projets et dépôts'],
-    ['github',         'dépôts GitHub, en direct'],
-    ['experience',     'stages et expériences'],
-    ['certifications', 'certifications Cisco et ANSSI'],
-    ['ctf',            'Root-Me, YesWeHack, CTF et distinctions'],
-    ['veille',         'veille vulnérabilités : sources et méthode'],
-    ['links',          'tous mes profils'],
-    ['contact',        'email et localisation'],
-    ['ls',             'les fichiers de ce portfolio'],
-    ['cat',            'lire un fichier (ex : cat about.txt)'],
-    ['cd',             'changer de dossier (cd .. pour remonter)'],
-    ['pwd',            'affiche le dossier courant'],
-    ["man",            "le manuel d'une commande (ex : man tour)"],
-    ['resume',         'CV en une page, prêt à imprimer'],
-    ['copy',           "copie email, github ou l'URL"],
-    ['banner',         'réaffiche la bannière'],
-    ['history',        'commandes déjà tapées'],
-    ['clear',          'nettoie l’écran'],
-    ['changelog',      'patch note complet du site'],
+  /** Fichiers visibles à la racine du terminal. */
+  const HOME_FILES = [
+    'about.txt',
+    'education.txt',
+    'skills.txt',
+    'certifications.txt',
+    'contact.txt',
+    'README.md',
+    'PATCH-NOTE.md',
   ];
 
-  // alias pour les liens profonds (…#projets, #cv…)
-  const ALIASES = { projets: 'projects', experiences: 'experience', competences: 'skills', formation: 'education', cv: 'resume', accueil: 'banner', stage: 'experience', patchnote: 'changelog', notes: 'changelog', journal: 'changelog' };
+  /** Commandes destructrices : réponse honeypot, jamais exécutées. */
+  const HONEYPOT = new Set(['rm', 'mkfs', 'dd', 'shutdown', 'reboot', 'passwd', 'killall', 'del']);
 
-  const COMMANDS = {
-    help: () => {
-      printText('Commandes disponibles :', 'ok');
-      print(
-        HELP_ENTRIES.map(([c, d]) => '  <span style="color:var(--accent-mint)">' + c.padEnd(15) + '</span><span style="color:var(--muted-2)">' + d + '</span>').join('\n'),
-        'out'
-      );
-      printText("(Tab complète les commandes, ↑/↓ rejoue l'historique. Il y a aussi quelques easter eggs, mais ça reste entre nous.)", 'dim');
-    },
-
-    whoami: () => {
-      print('<div class="pane"><div class="grid2">' +
-        '<span class="k">nom</span><span class="v">' + esc(PROFILE.name) + '</span>' +
-        '<span class="k">formation</span><span class="v">' + esc(PROFILE.role) + '</span>' +
-        '<span class="k">localisation</span><span class="v">' + esc(PROFILE.location) + '</span>' +
-        '<span class="k">recherche</span><span class="v">' + esc(PROFILE.statusLine) + '</span>' +
-        '</div></div>');
-      printText(PROFILE.whoami);
-    },
-
-    about: () => { printText(PROFILE.whoami); printText('—'); printText("Tape 'education', 'projects' ou 'experience' pour creuser.", 'dim'); },
-
-    education: () => {
-      printText('Parcours :', 'ok');
-      PROFILE.education.forEach(e => printCard({ name: e.title, tag: e.period, desc: (e.school ? e.school + ' — ' : '') + (e.detail || ''), tech: '' }));
-    },
-
-    skills: () => {
-      printText('Compétences :', 'ok');
-      PROFILE.skills.forEach(g => {
-        print('<div class="grid2" style="margin-top:8px"><span class="k">' + esc(g.group) + '</span><span class="v">' + g.items.map(esc).join('<br>') + '</span></div>');
-      });
-    },
-
-    projects: () => {
-      printText('Projets :', 'ok');
-      PROFILE.projects.forEach(printCard);
-      printText("Tape 'github' pour voir les dépôts publics en direct.", 'dim');
-    },
-
-    github: async () => {
-      if (!PROFILE.githubUser) {
-        printText("github : pas de synchronisation live pour le moment.", 'warn');
-        printText("En attendant, les projets déclarés :", 'dim');
-        PROFILE.projects.forEach(printCard);
-        return;
-      }
-      try {
-        const rs = await fetch('stats.json?t=' + Date.now(), { cache: 'no-store' });
-        if (rs.ok) {
-          const st = await rs.json();
-          const g = st.sources && st.sources.github;
-          if (g) {
-            const maj = new Date(st.updated).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
-            printText(g.public_repos + ' dépôts publics · ' + g.followers + ' follower' + (g.followers > 1 ? 's' : '') + ' · ' + g.stars + ' étoile' + (g.stars > 1 ? 's' : '') + ' — maj ' + maj, 'dim');
-          }
-        }
-      } catch (e) { /* stats.json absent : on continue avec l'API */ }
-      printText("Connexion à l'API GitHub…", 'dim');
-      try {
-        const res = await fetch('https://api.github.com/users/' + encodeURIComponent(PROFILE.githubUser) + '/repos?sort=updated&per_page=6');
-        if (res.status === 403) throw new Error('HTTP 403 — limite de requêtes api.github.com atteinte, réessaie dans quelques minutes');
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const repos = await res.json();
-        if (!Array.isArray(repos)) throw new Error("réponse inattendue de l'API");
-        if (!repos.length) { printText('Aucun dépôt public trouvé.', 'warn'); return; }
-        printText('Derniers dépôts de ' + PROFILE.githubUser + ' :', 'ok');
-        repos.forEach(r => {
-          printCard({
-            name: r.name,
-            tag: r.language || 'repo',
-            desc: r.description || '(pas de description)',
-            tech: '★ ' + r.stargazers_count + ' · forks: ' + r.forks_count + ' · maj: ' + new Date(r.updated_at).toLocaleDateString('fr-FR'),
-            link: r.html_url
-          });
-        });
-        print('<a href="https://github.com/' + esc(PROFILE.githubUser) + '" target="_blank" rel="noopener">→ voir le profil GitHub complet</a>');
-      } catch (e) {
-        printText('github: échec de connexion (' + e.message + ').', 'err');
-        printText("Vérifie ta connexion ou ton username dans PROFILE.", 'dim');
-      }
-    },
-
-    experience: () => {
-      printText('Stages :', 'ok');
-      PROFILE.experience.forEach(x => printCard({ name: x.role, tag: x.period, desc: (x.org ? x.org + ' — ' : '') + (x.desc || ''), tech: '' }));
-    },
-
-    certifications: () => {
-      printText('Certifications :', 'ok');
-      PROFILE.certifications.forEach(c => printText('  ✓ ' + c, 'ok'));
-      if (PROFILE.credly) printText('Badges vérifiables : ' + PROFILE.credly.replace('https://www.', ''), 'dim');
-    },
-
-    ctf: async () => {
-      printText('CTF, bug bounty et distinctions :', 'ok');
-      let st = null;
-      try {
-        const r = await fetch('stats.json?t=' + Date.now(), { cache: 'no-store' });
-        if (r.ok) st = await r.json();
-      } catch (e) { /* hors ligne : on garde les valeurs du profil */ }
-      const src = (st && st.sources) || {};
-      const rm = src.rootme, ywh = src.yeswehack;
-      const nf = n => Number(n).toLocaleString('fr-FR');
-      const items = [
-        { label: 'Root-Me', link: PROFILE.rootme,
-          text: (rm && rm.points) ? nf(rm.points) + ' points, ' + rm.challenges + ' challenges validés, ' + nf(rm.rank) + 'e au classement.' : PROFILE.ctf[0].text },
-        { label: 'YesWeHack', link: PROFILE.yeswehack,
-          text: (ywh && ywh.reports) ? ywh.reports + ' reports, ' + nf(ywh.points) + ' points, rang ' + nf(ywh.rank) + ' — dont CWE-235 et CWE-502 validées.' : PROFILE.ctf[1].text },
-        PROFILE.ctf[2],
-        PROFILE.ctf[3],
-      ];
-      items.forEach(x => printCard({ name: x.label, desc: x.text, link: x.link, linkLabel: x.linkLabel || 'voir le profil' }));
-      if (st) {
-        const d = st.updated ? new Date(st.updated).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : '—';
-        const drm = (rm && rm.updated) ? ' · Root-Me relevé le ' + new Date(rm.updated).toLocaleDateString('fr-FR') : '';
-        printText('YesWeHack au ' + d + drm + ' · mise à jour automatique toutes les 6 h ; Root-Me est relevé à la main.', 'dim');
-      }
-    },
-
-    veille: () => {
-      printText('Veille :', 'ok');
-      PROFILE.veille.forEach(x => printCard({ name: x.label, desc: x.text }));
-    },
-
-    links: () => {
-      printText('Profils & contacts :', 'ok');
-      const rows = [
-        ['email',     PROFILE.email, 'mailto:' + PROFILE.email],
-        ['email perso', PROFILE.emailAlt, 'mailto:' + PROFILE.emailAlt],
-        ['github',    'github.com/' + PROFILE.githubUser, 'https://github.com/' + PROFILE.githubUser],
-        ['linkedin',  'linkedin.com/in/noah-froment-cyber', PROFILE.linkedin],
-        ['root-me',   'root-me.org/Lem4d', PROFILE.rootme],
-        ['yeswehack', 'yeswehack.com/hunters/lem4d', PROFILE.yeswehack],
-        ['credly',    'credly.com/users/noah-froment', PROFILE.credly],
-      ];
-      rows.forEach(([k, label, href]) => {
-        if (!href) return;
-        print('  <span style="color:var(--muted-2);display:inline-block;width:104px">' + esc(k) + '</span><a href="' + esc(href) + '">' + esc(label) + '</a>');
-      });
-    },
-
-    contact: () => {
-      print('<div class="pane"><div class="grid2">' +
-        '<span class="k">email</span><span class="v"><a href="mailto:' + esc(PROFILE.email) + '">' + esc(PROFILE.email) + '</a></span>' +
-        (PROFILE.githubUser ? '<span class="k">github</span><span class="v"><a href="https://github.com/' + esc(PROFILE.githubUser) + '" target="_blank" rel="noopener">github.com/' + esc(PROFILE.githubUser) + '</a></span>' : '') +
-        (PROFILE.linkedin ? '<span class="k">linkedin</span><span class="v"><a href="' + esc(PROFILE.linkedin) + '" target="_blank" rel="noopener">linkedin.com/in/noah-froment-cyber</a></span>' : '') +
-        (PROFILE.rootme ? '<span class="k">root-me</span><span class="v"><a href="' + esc(PROFILE.rootme) + '" target="_blank" rel="noopener">root-me.org/Lem4d</a></span>' : '') +
-        (PROFILE.yeswehack ? '<span class="k">yeswehack</span><span class="v"><a href="' + esc(PROFILE.yeswehack) + '" target="_blank" rel="noopener">yeswehack.com/hunters/lem4d</a></span>' : '') +
-        (PROFILE.credly ? '<span class="k">credly</span><span class="v"><a href="' + esc(PROFILE.credly) + '" target="_blank" rel="noopener">credly.com/users/noah-froment</a></span>' : '') +
-        '<span class="k">localisation</span><span class="v">' + esc(PROFILE.location) + '</span>' +
-        '</div></div>');
-      printText(PROFILE.contactNote, 'dim');
-    },
-
-    banner: () => print(bannerHTML()),
-
-    history: () => {
-      if (!HIST.length) return printText('(historique vide)', 'dim');
-      HIST.forEach((h, i) => printText('  ' + String(i + 1).padStart(3) + '  ' + h, 'dim'));
-    },
-
-    clear: () => { out.innerHTML = ''; },
-
-    changelog: async () => {
-      printText('Patch note — v2.0', 'ok');
-      try {
-        const r = await fetch('PATCH-NOTE.md?t=' + Date.now(), { cache: 'no-store' });
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        const md = await r.text();
-        print('<pre style="white-space:pre-wrap;font-size:12.5px;line-height:1.65;color:var(--text-2);margin:4px 0">' + esc(md) + '</pre>');
-        printText('source : github.com/Lem4d/Lem4d.github.io/blob/main/PATCH-NOTE.md', 'dim');
-      } catch (e) {
-        printText('Patch note indisponible (' + e.message + ').', 'warn');
-        printText('github.com/Lem4d/Lem4d.github.io/blob/main/PATCH-NOTE.md', 'dim');
-      }
-    },
-
-    pwd: () => printText('/home/' + String(PROFILE.handle).toLowerCase() + (CWD ? '/' + CWD : ''), 'out'),
-
-    cd: (arg) => {
-      const raw = (arg || '').trim();
-      const target = resolvePath(raw || '~');
-      if (!dirExists(target)) return printText('cd: ' + (raw || '~') + ': dossier introuvable (essaye ls)', 'err');
-      CWD = target;
-      updatePrompt();
-    },
-
-    ls: (arg) => {
-      const dir = arg ? resolvePath(arg.replace(/\/+$/, '')) : CWD;
-      if (!dirExists(dir)) return printText('ls: ' + arg + ': dossier introuvable', 'err');
-      const e = dirEntries(dir);
-      const dirs = e.dirs.map(d => '<span style="color:var(--blue)">' + esc(d) + '/</span>');
-      const files = e.files.map(f => esc(f));
-      const lines = [];
-      if (dirs.length) lines.push('  ' + dirs.join('    '));
-      if (files.length) lines.push('  ' + files.join('    '));
-      if (!lines.length) lines.push('  (vide)');
-      print(lines.join('\n'), 'out');
-      printText("cat <fichier> pour lire · cd <dossier> pour entrer", 'dim');
-    },
-
-    cat: (arg) => {
-      const raw = (arg || '').trim();
-      if (!raw) return printText('cat: précise un fichier (ex : cat about.txt)', 'dim');
-      const target = resolvePath(raw);
-      const pm = target.match(/^projets\/([^/]+)(?:\/(readme\.md|lien\.txt))?$/);
-      if (pm) {
-        const pr = PROFILE.projects.find(x => String(x.name).toLowerCase() === pm[1]);
-        if (!pr) return printText('cat: ' + raw + ': introuvable (ls)', 'err');
-        if (pm[2] === 'lien.txt') {
-          return pr.link ? print(esc(pr.link)) : printText('pas de lien public pour ce projet.', 'dim');
-        }
-        return printCard(pr);
-      }
-      const em = target.match(/^experiences\/([^/]+)(?:\/readme\.md)?$/);
-      if (em) {
-        const x = PROFILE.experience.find(e => slugify(e.org || e.role) === em[1]);
-        return x ? printCard({ name: x.role, tag: x.period, desc: (x.org ? x.org + ' — ' : '') + x.desc, tech: '' })
-                 : printText('cat: ' + raw + ': introuvable (ls)', 'err');
-      }
-      const base = target.split('/').pop();
-      const map = {
-        'about.txt': 'whoami', 'education.txt': 'education', 'skills.txt': 'skills',
-        'certifications.txt': 'certifications', 'contact.txt': 'contact'
-      };
-      if (base === 'readme.md') { print(bannerHTML()); COMMANDS.whoami(); return; }
-      if (base === 'patch-note.md') { COMMANDS.changelog(); return; }
-      const dest = map[base];
-      if (!dest) return printText('cat: ' + raw + ': fichier introuvable. Tape ls.', 'err');
-      COMMANDS[dest]();
-    },
-
-    man: (arg) => {
-      const m = (arg || '').trim().toLowerCase();
-      if (!m) return printText('man: quel manuel ? (ex : man tour · man lemd)', 'dim');
-      if (m === 'lemd' || m === PROFILE.handle || m === PROFILE.name.toLowerCase()) {
-        print(
-          '<span style="color:var(--text-2)">LEMD(7)</span>                     <span style="color:var(--muted-2)">Portfolio</span>                     <span style="color:var(--text-2)">LEMD(7)</span>\n\n' +
-          'NAME\n    lemd — ' + esc(PROFILE.role) + '\n\n' +
-          'SYNOPSIS\n    lemd [--stage] [--alternance] [--contact]\n\n' +
-          'DESCRIPTION\n    ' + esc(PROFILE.whoami) + '\n\n' +
-          'SEE ALSO\n    tour(1), projects(1), contact(1)', 'out');
-        return;
-      }
-      const entry = HELP_ENTRIES.find(([n]) => n === m);
-      if (!entry) return printText('man: ' + m + ': aucune entrée. Tape help.', 'err');
-      print('<span style="color:var(--text-2)">' + m.toUpperCase() + '(1)</span>     <span style="color:var(--muted-2)">' + esc(entry[1]) + '</span>', 'out');
-      printText("  utilisation : " + m + "   (tape " + m + " pour l'exécuter)", 'dim');
-    },
-
-    resume: () => {
-      printText(PROFILE.name + ' · ' + PROFILE.role, 'ok');
-      printText(PROFILE.location + ' · ' + PROFILE.email + ' · github.com/' + PROFILE.githubUser, 'dim');
-      printText(PROFILE.statusLine, 'dim');
-      printText('');
-      printText('FORMATION', 'ok');
-      PROFILE.education.forEach(e => printText('  ' + pad(e.period, 18) + e.title + (e.school ? ' — ' + e.school : '')));
-      printText('');
-      printText('EXPÉRIENCES', 'ok');
-      PROFILE.experience.forEach(x => printText('  ' + pad(x.period, 8) + x.role + (x.org ? ' — ' + x.org : '')));
-      printText('');
-      printText('PROJETS', 'ok');
-      PROFILE.projects.forEach(pr => printText('  ' + pr.name + ' — ' + pr.desc));
-      printText('');
-      printText('COMPÉTENCES', 'ok');
-      PROFILE.skills.forEach(g => printText('  ' + g.group + ' : ' + g.items.join(' · ')));
-      printText('');
-      printText('CERTIFICATIONS', 'ok');
-      PROFILE.certifications.forEach(x => printText('  ' + x));
-      printText('');
-      printText('DISTINCTIONS', 'ok');
-      PROFILE.ctf.forEach(x => printText('  ' + x.label + ' — ' + x.text));
-      printText('');
-      printText('VEILLE', 'ok');
-      PROFILE.veille.forEach(x => printText('  ' + x.label + ' : ' + x.text));
-      printText('');
-      printText('LANGUES', 'ok');
-      PROFILE.languages.forEach(x => printText('  ' + x));
-      printText('');
-      printText('MÉTHODES', 'ok');
-      PROFILE.methodes.forEach(x => printText('  ' + x));
-      printText('');
-      printText('INTÉRÊTS', 'ok');
-      printText('  ' + PROFILE.interets);
-      printText('');
-      printText('PROFILS', 'ok');
-      printText('  github.com/' + PROFILE.githubUser + ' · linkedin.com/in/noah-froment-cyber · root-me.org/Lem4d · yeswehack.com/hunters/lem4d');
-      printText('  ' + PROFILE.permis);
-      printText('');
-      print('<span class="no-print">Astuce : Ctrl+P (⌘P sur Mac) sort cette page en CV propre.</span>', 'dim');
-    },
-
-    copy: async (arg) => {
-      const what = (arg || '').trim().toLowerCase();
-      let val = '';
-      if (!what || what === 'email') val = PROFILE.email;
-      else if (what === 'github') val = PROFILE.githubUser ? 'https://github.com/' + PROFILE.githubUser : '';
-      else if (what === 'url') val = location.href;
-      if (!val) return printText('copy: rien à copier (essaye copy email · copy github · copy url)', 'dim');
-      try {
-        await navigator.clipboard.writeText(val);
-        printText('copié : ' + val, 'ok');
-      } catch (e) {
-        printText('copie impossible ici — sélectionne : ' + val, 'warn');
-      }
-    },
-
-    // ---- easter eggs cybersecurity ----
-    sudo: (args) => printText(args ? "sudo: permission refusée. visitor n'est pas dans le fichier sudoers. Cet incident sera signalé." : 'usage: sudo <commande>', 'err'),
-    nmap: () => {
-      printText('Starting Nmap 7.94 ( https://nmap.org )', 'dim');
-      printText('Nmap scan report for lemd-portfolio.local (127.0.0.1)', 'dim');
-      printText('PORT     STATE  SERVICE', 'dim');
-      print('443/tcp  open   portfolio    <span style="color:var(--accent-mint)">→ ce que tu regardes</span>', 'dim');
-      print('22/tcp   open   ssh          <span style="color:var(--accent-mint)">→ honeypot</span>', 'dim');
-      printText("Nmap done: 1 host up. 0 vulnérabilité exploitable. (c'est promis)", 'ok');
-    },
-    uname: () => printText('Linux lemd-portfolio 6.6.9-kali-amd64 #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux'),
-    matrix: () => {
-      printText("Wake up, Lem4d… bienvenue dans la matrice.", 'ok');
-      if (reduced) return printText('(effet désactivé en mode reduced-motion)', 'dim');
-      const cv = document.createElement('canvas');
-      cv.className = 'matrix-overlay';
-      cv.width = innerWidth; cv.height = innerHeight;
-      document.body.appendChild(cv);
-      const ctx = cv.getContext('2d');
-      const cols = Math.floor(cv.width / 14);
-      const drops = new Array(cols).fill(0).map(() => Math.random() * -50);
-      const chars = 'アカサタナハマヤラワ0123456789ABCDEF';
-      ctx.font = '13px monospace';
-      const iv = setInterval(() => {
-        ctx.fillStyle = 'rgba(7,11,16,0.12)';
-        ctx.fillRect(0, 0, cv.width, cv.height);
-        ctx.fillStyle = '#00d992';
-        drops.forEach((y, i) => {
-          ctx.fillText(chars[Math.floor(Math.random() * chars.length)], i * 14, y * 14);
-          drops[i] = (y * 14 > cv.height && Math.random() > 0.97) ? 0 : y + 0.7;
-        });
-      }, 33);
-      setTimeout(() => {
-        clearInterval(iv);
-        cv.style.opacity = '0';
-        setTimeout(() => cv.remove(), 650);
-        printText("…retour à la réalité. Le bleu te va bien.", 'ok');
-      }, 4200);
-    },
-    exit: () => {
-      printText('Déconnexion…', 'warn');
-      setTimeout(() => { out.innerHTML = ''; boot(true); }, reduced ? 0 : 600);
-    },
-    date: () => printText(new Date().toLocaleString('fr-FR')),
-
-    hack: () => { printText('ACCÈS REFUSÉ — ce terminal est un honeypot. Ta tentative a été journalisée.', 'err'); },
-    whoareyou: () => printText("Je suis le portfolio de " + PROFILE.name + ". Pas un vrai serveur, mais on y était presque.", 'dim'),
+  /** Alias français utilisés par les liens profonds (…#projets, #cv…). */
+  const ALIASES = {
+    projets: 'projects',
+    experiences: 'experience',
+    competences: 'skills',
+    formation: 'education',
+    cv: 'resume',
+    accueil: 'banner',
+    stage: 'experience',
+    patchnote: 'changelog',
+    notes: 'changelog',
+    journal: 'changelog',
   };
 
-  // `rm` et variantes → réponse honeypot
-  const HONEYPOT = ['rm', 'mkfs', 'dd', 'shutdown', 'reboot', 'passwd', 'killall', 'del'];
+  /** Aide affichée par `help` et utilisée par `man`. */
+  const HELP_ENTRIES = [
+    ['tour', 'visite guidée, une étape à la fois'],
+    ['help', 'cette liste'],
+    ['whoami', 'qui je suis, en deux mots'],
+    ['about', 'la version longue'],
+    ['education', 'mon parcours'],
+    ['skills', 'compétences, par domaine'],
+    ['projects', 'projets et dépôts'],
+    ['github', 'dépôts GitHub, en direct'],
+    ['experience', 'stages et expériences'],
+    ['certifications', 'certifications Cisco et ANSSI'],
+    ['ctf', 'Root-Me, YesWeHack, CTF et distinctions'],
+    ['veille', 'veille vulnérabilités : sources et méthode'],
+    ['links', 'tous mes profils'],
+    ['contact', 'email et localisation'],
+    ['ls', 'les fichiers de ce portfolio'],
+    ['cat', 'lire un fichier (ex : cat about.txt)'],
+    ['cd', 'changer de dossier (cd .. pour remonter)'],
+    ['pwd', 'affiche le dossier courant'],
+    ['man', "le manuel d'une commande (ex : man tour)"],
+    ['resume', 'CV en une page, prêt à imprimer'],
+    ['copy', "copie email, github ou l'URL"],
+    ['banner', 'réaffiche la bannière'],
+    ['history', 'commandes déjà tapées'],
+    ['clear', "nettoie l'écran"],
+    ['changelog', 'patch note complet du site'],
+  ];
 
-  // --- Interpréteur ---
-  const HIST = [];
-  let histIdx = -1;
+  /** Étapes de la visite guidée : [commande, titre]. */
+  const TOUR_STEPS = [
+    ['banner', 'Qui je suis'],
+    ['whoami', 'Mon parcours en deux mots'],
+    ['education', 'Mes études'],
+    ['skills', 'Mes compétences'],
+    ['projects', 'Mes projets'],
+    ['ctf', 'CTF, bug bounty et distinctions'],
+    ['veille', 'Ma veille'],
+    ['experience', 'Mes stages'],
+    ['contact', 'Me contacter'],
+  ];
+
+  /** Séquence de démarrage : [texte, coche OK]. */
+  const BOOT_LINES = [
+    ['Démarrage du portfolio de ' + PROFILE.name, true],
+    ['Montage de /home/noah', true],
+    ['Pare-feu actif, honeypot armé', true],
+    ["Mode recruteur prêt : tape 'tour'", true],
+    ['', false],
+  ];
+
+  /** Correspondance fichier → commande pour `cat`. */
+  const FILE_COMMANDS = {
+    'about.txt': 'whoami',
+    'education.txt': 'education',
+    'skills.txt': 'skills',
+    'certifications.txt': 'certifications',
+    'contact.txt': 'contact',
+  };
+
+  const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ==========================================================================
+     2. UTILITAIRES
+     ========================================================================== */
+
+  const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+
+  /** Échappe une chaîne avant insertion dans du HTML. */
+  const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => HTML_ESCAPES[char]);
+
+  /** Attend un nombre de millisecondes. */
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  /** Tronque/complète une chaîne à une largeur fixe (alignement du CV). */
+  const padRight = (value, width) => String(value).padEnd(width).slice(0, width);
+
+  /** Transforme un texte en identifiant de fichier : "Audilab Ressource" → "audilab-ressource". */
+  const slugify = (value) =>
+    String(value)
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+
+  /** Formate un nombre en français (44 568). */
+  const formatNumber = (value) => Number(value).toLocaleString('fr-FR');
+
+  /** Formate une date ISO en date + heure courtes françaises. */
+  const formatDateTime = (iso) =>
+    new Date(iso).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+
+  /* ==========================================================================
+     3. FILE SYSTEM — arborescence virtuelle
+     ========================================================================== */
+
+  /**
+   * Arborescence en lecture seule présentée dans le terminal.
+   *
+   *   ~
+   *   ├── projets/
+   *   │   └── <projet>/README.md, lien.txt
+   *   ├── experiences/
+   *   │   └── <slug>/README.md
+   *   └── about.txt, education.txt, skills.txt, …
+   */
+  class FileSystem {
+    /** @param {object} profile */
+    constructor(profile) {
+      this.profile = profile;
+      this.cwd = '';
+    }
+
+    /** Chemin affiché dans le prompt : "~" ou "~/projets". */
+    get promptPath() {
+      return this.cwd ? '~/' + this.cwd : '~';
+    }
+
+    /** Chemin absolu logique, pour `pwd`. */
+    get absolutePath() {
+      return '/home/' + String(this.profile.handle).toLowerCase() + (this.cwd ? '/' + this.cwd : '');
+    }
+
+    /** Noms des dossiers projets, tels qu'affichés. */
+    get projectNames() {
+      return this.profile.projects.map((project) => String(project.name));
+    }
+
+    /** Slugs des expériences, tels qu'affichés. */
+    get experienceNames() {
+      return this.profile.experience.map((job) => job.slug || slugify(job.org || job.role));
+    }
+
+    /**
+     * Contenu d'un dossier.
+     * @param {string} [path] chemin relatif ; par défaut le dossier courant
+     * @returns {{ dirs: string[], files: string[] }}
+     */
+    entries(path = this.cwd) {
+      if (path === '') return { dirs: ['projets', 'experiences'], files: HOME_FILES.slice() };
+      if (path === 'projets') return { dirs: this.projectNames, files: [] };
+      if (path === 'experiences') return { dirs: [], files: this.experienceNames };
+
+      const project = this.matchProject(path);
+      if (project) {
+        return { dirs: [], files: project.project.link ? ['README.md', 'lien.txt'] : ['README.md'] };
+      }
+
+      if (this.matchExperience(path)) return { dirs: [], files: ['README.md'] };
+      return { dirs: [], files: [] };
+    }
+
+    /** @param {string} path @returns {boolean} */
+    isDirectory(path) {
+      if (path === '' || path === 'projets' || path === 'experiences') return true;
+      return Boolean(this.matchProject(path) || this.matchExperience(path));
+    }
+
+    /**
+     * Résout un chemin saisi (relatif, absolu, ~, ..) depuis le dossier courant.
+     * @param {string} input
+     * @returns {string} chemin normalisé, sans slash initial
+     */
+    resolve(input) {
+      let path = String(input || '').trim();
+      if (!path || path === '~' || path === '/') return '';
+      path = path.replace(/^~\/?/, '');
+      if (!path.startsWith('/')) path = (this.cwd ? this.cwd + '/' : '') + path;
+
+      const segments = [];
+      for (const segment of path.split('/')) {
+        if (!segment || segment === '.') continue;
+        if (segment === '..') segments.pop();
+        else segments.push(segment.toLowerCase());
+      }
+      return segments.join('/');
+    }
+
+    /**
+     * Déplace le dossier courant.
+     * @param {string} input
+     * @returns {{ ok: true } | { ok: false, message: string }}
+     */
+    changeDirectory(input) {
+      const target = this.resolve(input || '~');
+      if (!this.isDirectory(target)) {
+        return { ok: false, message: 'cd: ' + (input || '~') + ': dossier introuvable (essaye ls)' };
+      }
+      this.cwd = target;
+      return { ok: true };
+    }
+
+    /**
+     * Projet correspondant à un chemin `projets/<nom>` ou `projets/<nom>/README.md`.
+     * @param {string} path
+     * @returns {object|null}
+     */
+    matchProject(path) {
+      const match = path.match(/^projets\/([^/]+)(?:\/(readme\.md|lien\.txt))?$/);
+      if (!match) return null;
+      const project = this.profile.projects.find(
+        (item) => String(item.name).toLowerCase() === match[1]
+      );
+      return project ? { project, file: match[2] || null } : null;
+    }
+
+    /**
+     * Expérience correspondant à un chemin `experiences/<slug>` ou `.../README.md`.
+     * @param {string} path
+     * @returns {object|null}
+     */
+    matchExperience(path) {
+      const match = path.match(/^experiences\/([^/]+)(?:\/readme\.md)?$/);
+      if (!match) return null;
+      return (
+        this.profile.experience.find(
+          (job) => (job.slug || slugify(job.org || job.role)) === match[1]
+        ) || null
+      );
+    }
+  }
+
+  /* ==========================================================================
+     4. RENDERER — tout ce qui s'écrit dans #output
+     ========================================================================== */
+
+  class Renderer {
+    /** @param {{ output: HTMLElement, screen: HTMLElement }} elements */
+    constructor(elements) {
+      this.output = elements.output;
+      this.screen = elements.screen;
+    }
+
+    /**
+     * Ajoute une ligne HTML.
+     * @param {string} html
+     * @param {string} [className]
+     * @returns {HTMLElement}
+     */
+    line(html, className = 'out') {
+      const element = document.createElement('div');
+      element.className = 'line ' + className;
+      element.innerHTML = html;
+      this.output.appendChild(element);
+      this.scrollToBottom();
+      return element;
+    }
+
+    /**
+     * Ajoute une ligne de texte échappée.
+     * @param {string} value
+     * @param {string} [className]
+     */
+    text(value, className) {
+      this.line(escapeHtml(value), className);
+    }
+
+    /**
+     * Affiche une fiche (projet, formation, expérience, certification…).
+     * @param {{ name: string, tag?: string, desc?: string, tech?: string, link?: string, linkLabel?: string }} card
+     */
+    card(card) {
+      const link = card.link
+        ? ' <a href="' + escapeHtml(card.link) + '" target="_blank" rel="noopener">→ ' +
+          escapeHtml(card.linkLabel || 'voir le projet') + '</a>'
+        : '';
+
+      this.line(
+        '<div class="card">' +
+          '<div class="card-head">' +
+            '<span class="card-title">' + escapeHtml(card.name) + '</span>' +
+            (card.tag ? '<span class="card-tag">' + escapeHtml(card.tag) + '</span>' : '') +
+          '</div>' +
+          (card.desc ? '<div class="card-body">' + escapeHtml(card.desc) + '</div>' : '') +
+          (card.tech ? '<div class="card-tech">' + escapeHtml(card.tech) + '</div>' : '') +
+          (card.link ? '<span class="card-link">' + link + '</span>' : '') +
+        '</div>'
+      );
+    }
+
+    /**
+     * Jauge animée (utilisée par les compétences).
+     * @param {number} percent
+     * @param {string} label
+     */
+    meter(percent, label) {
+      const element = this.line(
+        '<span class="meter"><span class="fill" style="--w:' + percent + '%"></span></span> ' +
+        '<span style="color:var(--muted-2)">' + escapeHtml(label) + '</span>',
+        'dim'
+      );
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        element.querySelector('.meter').classList.add('on');
+      }));
+    }
+
+    /** Bannière d'identité (nom, rôle, disponibilité). */
+    banner() {
+      return (
+        '<div class="banner">' +
+          '<div class="banner-name">' + escapeHtml(PROFILE.name) +
+            '<span class="k">@</span>' + escapeHtml(PROFILE.handle) + '</div>' +
+          '<div class="banner-role">' + escapeHtml(PROFILE.role) + '</div>' +
+          '<div class="banner-status"><span class="on">●</span> ' + escapeHtml(PROFILE.statusLine) + '</div>' +
+        '</div>'
+      );
+    }
+
+    /** Vide l'écran. */
+    clear() {
+      this.output.innerHTML = '';
+    }
+
+    scrollToBottom() {
+      this.screen.scrollTop = this.screen.scrollHeight;
+    }
+  }
+
+  /* ==========================================================================
+     5. HISTORY — historique des commandes
+     ========================================================================== */
+
+  class History {
+    constructor() {
+      this.items = [];
+      this.index = 0;
+    }
+
+    /** Ajoute une commande (ignore les lignes vides). */
+    push(command) {
+      if (!command) return;
+      this.items.push(command);
+      this.index = this.items.length;
+    }
+
+    /** Commande précédente, ou null. */
+    previous() {
+      if (this.index <= 0) return null;
+      this.index -= 1;
+      return this.items[this.index];
+    }
+
+    /** Commande suivante, ou null en fin d'historique. */
+    next() {
+      if (this.index >= this.items.length) return null;
+      this.index += 1;
+      return this.items[this.index] || '';
+    }
+  }
+
+  /* ==========================================================================
+     6. COMMANDS — registre par domaine
+     ========================================================================== */
+
+  /** @type {Record<string, (arg?: string) => void|Promise<void>>} */
+  const commands = {};
+
+  const view = new Renderer({
+    output: document.getElementById('output'),
+    screen: document.getElementById('screen'),
+  });
+  const fs = new FileSystem(PROFILE);
+
+  /* --------------------------------------------------------------- Contenu */
+
+  commands.whoami = () => {
+    view.line(
+      '<div class="pane"><div class="grid2">' +
+        '<span class="k">nom</span><span class="v">' + escapeHtml(PROFILE.name) + '</span>' +
+        '<span class="k">formation</span><span class="v">' + escapeHtml(PROFILE.role) + '</span>' +
+        '<span class="k">localisation</span><span class="v">' + escapeHtml(PROFILE.location) + '</span>' +
+        '<span class="k">recherche</span><span class="v">' + escapeHtml(PROFILE.statusLine) + '</span>' +
+      '</div></div>'
+    );
+    view.text(PROFILE.whoami);
+  };
+
+  commands.about = () => {
+    view.text(PROFILE.whoami);
+    view.text('—');
+    view.text("Tape 'education', 'projects' ou 'experience' pour creuser.", 'dim');
+  };
+
+  commands.education = () => {
+    view.text('Parcours :', 'ok');
+    PROFILE.education.forEach((item) => {
+      view.card({
+        name: item.title,
+        tag: item.period,
+        desc: (item.school ? item.school + ' — ' : '') + (item.detail || ''),
+      });
+    });
+  };
+
+  commands.skills = () => {
+    view.text('Compétences :', 'ok');
+    PROFILE.skills.forEach((group) => {
+      view.line(
+        '<div class="grid2" style="margin-top:8px">' +
+          '<span class="k">' + escapeHtml(group.group) + '</span>' +
+          '<span class="v">' + group.items.map(escapeHtml).join('<br>') + '</span>' +
+        '</div>'
+      );
+    });
+  };
+
+  commands.projects = () => {
+    view.text('Projets :', 'ok');
+    PROFILE.projects.forEach((project) => view.card(project));
+    view.text("Tape 'github' pour voir les dépôts publics en direct.", 'dim');
+  };
+
+  commands.experience = () => {
+    view.text('Stages :', 'ok');
+    PROFILE.experience.forEach((job) => {
+      view.card({
+        name: job.role,
+        tag: job.period,
+        desc: (job.org ? job.org + ' — ' : '') + (job.desc || ''),
+      });
+    });
+  };
+
+  commands.certifications = () => {
+    view.text('Certifications :', 'ok');
+    PROFILE.certifications.forEach((certification) => view.text('  ✓ ' + certification, 'ok'));
+    if (PROFILE.credly) {
+      view.text('Badges vérifiables : ' + PROFILE.credly.replace('https://www.', ''), 'dim');
+    }
+  };
+
+  commands.veille = () => {
+    view.text('Veille :', 'ok');
+    PROFILE.veille.forEach((item) => view.card({ name: item.label, desc: item.text }));
+  };
+
+  /* ------------------------------------------------------------------ Live */
+
+  commands.github = async () => {
+    if (!PROFILE.githubUser) {
+      view.text('github : pas de synchronisation live pour le moment.', 'warn');
+      view.text('En attendant, les projets déclarés :', 'dim');
+      PROFILE.projects.forEach((project) => view.card(project));
+      return;
+    }
+
+    try {
+      const response = await fetch('stats.json?t=' + Date.now(), { cache: 'no-store' });
+      if (response.ok) {
+        const stats = await response.json();
+        const github = stats.sources && stats.sources.github;
+        if (github) {
+          const updated = formatDateTime(stats.updated);
+          view.text(
+            github.public_repos + ' dépôts publics · ' + github.followers + ' follower' +
+            (github.followers > 1 ? 's' : '') + ' · ' + github.stars + ' étoile' +
+            (github.stars > 1 ? 's' : '') + ' — maj ' + updated,
+            'dim'
+          );
+        }
+      }
+    } catch (error) {
+      /* stats.json absent : on continue avec l'API GitHub */
+    }
+
+    view.text("Connexion à l'API GitHub…", 'dim');
+    try {
+      const response = await fetch(
+        'https://api.github.com/users/' + encodeURIComponent(PROFILE.githubUser) + '/repos?sort=updated&per_page=6'
+      );
+      if (response.status === 403) {
+        throw new Error('HTTP 403 — limite de requêtes api.github.com atteinte, réessaie dans quelques minutes');
+      }
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+
+      const repositories = await response.json();
+      if (!Array.isArray(repositories)) throw new Error("réponse inattendue de l'API");
+      if (!repositories.length) {
+        view.text('Aucun dépôt public trouvé.', 'warn');
+        return;
+      }
+
+      view.text('Derniers dépôts de ' + PROFILE.githubUser + ' :', 'ok');
+      repositories.forEach((repository) => {
+        view.card({
+          name: repository.name,
+          tag: repository.language || 'repo',
+          desc: repository.description || '(pas de description)',
+          tech: '★ ' + repository.stargazers_count + ' · forks: ' + repository.forks_count +
+                ' · maj: ' + new Date(repository.updated_at).toLocaleDateString('fr-FR'),
+          link: repository.html_url,
+        });
+      });
+      view.line('<a href="https://github.com/' + escapeHtml(PROFILE.githubUser) + '" target="_blank" rel="noopener">→ voir le profil GitHub complet</a>');
+    } catch (error) {
+      view.text('github: échec de connexion (' + error.message + ').', 'err');
+      view.text('Vérifie ta connexion ou ton username dans PROFILE.', 'dim');
+    }
+  };
+
+  commands.ctf = async () => {
+    view.text('CTF, bug bounty et distinctions :', 'ok');
+
+    let stats = null;
+    try {
+      const response = await fetch('stats.json?t=' + Date.now(), { cache: 'no-store' });
+      if (response.ok) stats = await response.json();
+    } catch (error) {
+      /* hors ligne : on garde les valeurs du profil */
+    }
+
+    const sources = (stats && stats.sources) || {};
+    const rootme = sources.rootme;
+    const yeswehack = sources.yeswehack;
+
+    const items = [
+      {
+        label: 'Root-Me',
+        link: PROFILE.rootme,
+        text: rootme && rootme.points
+          ? formatNumber(rootme.points) + ' points, ' + rootme.challenges + ' challenges validés, ' +
+            formatNumber(rootme.rank) + 'e au classement.'
+          : PROFILE.ctf[0].text,
+      },
+      {
+        label: 'YesWeHack',
+        link: PROFILE.yeswehack,
+        text: yeswehack && yeswehack.reports
+          ? yeswehack.reports + ' reports, ' + formatNumber(yeswehack.points) + ' points, rang ' +
+            formatNumber(yeswehack.rank) + ' — dont CWE-235 et CWE-502 validées.'
+          : PROFILE.ctf[1].text,
+      },
+      PROFILE.ctf[2],
+      PROFILE.ctf[3],
+    ];
+
+    items.forEach((item) => {
+      view.card({
+        name: item.label,
+        desc: item.text,
+        link: item.link,
+        linkLabel: item.linkLabel || 'voir le profil',
+      });
+    });
+
+    if (stats) {
+      const updated = stats.updated ? formatDateTime(stats.updated) : '—';
+      const rootmeDate = rootme && rootme.updated
+        ? ' · Root-Me relevé le ' + new Date(rootme.updated).toLocaleDateString('fr-FR')
+        : '';
+      view.text(
+        'YesWeHack au ' + updated + rootmeDate +
+        ' · mise à jour automatique toutes les 6 h ; Root-Me est relevé à la main.',
+        'dim'
+      );
+    }
+  };
+
+  /* --------------------------------------------------------------- Contact */
+
+  commands.links = () => {
+    view.text('Profils & contacts :', 'ok');
+    const rows = [
+      ['email', PROFILE.email, 'mailto:' + PROFILE.email],
+      ['email perso', PROFILE.emailAlt, 'mailto:' + PROFILE.emailAlt],
+      ['github', 'github.com/' + PROFILE.githubUser, 'https://github.com/' + PROFILE.githubUser],
+      ['linkedin', 'linkedin.com/in/noah-froment-cyber', PROFILE.linkedin],
+      ['root-me', 'root-me.org/Lem4d', PROFILE.rootme],
+      ['yeswehack', 'yeswehack.com/hunters/lem4d', PROFILE.yeswehack],
+      ['credly', 'credly.com/users/noah-froment', PROFILE.credly],
+    ];
+    rows.forEach(([label, text, href]) => {
+      if (!href) return;
+      view.line(
+        '  <span style="color:var(--muted-2);display:inline-block;width:104px">' + escapeHtml(label) +
+        '</span><a href="' + escapeHtml(href) + '">' + escapeHtml(text) + '</a>'
+      );
+    });
+  };
+
+  commands.contact = () => {
+    const row = (label, href, text) =>
+      '<span class="k">' + label + '</span><span class="v"><a href="' + escapeHtml(href) +
+      '" target="_blank" rel="noopener">' + escapeHtml(text) + '</a></span>';
+
+    view.line(
+      '<div class="pane"><div class="grid2">' +
+        '<span class="k">email</span><span class="v"><a href="mailto:' + escapeHtml(PROFILE.email) + '">' +
+          escapeHtml(PROFILE.email) + '</a></span>' +
+        (PROFILE.githubUser ? row('github', 'https://github.com/' + PROFILE.githubUser, 'github.com/' + PROFILE.githubUser) : '') +
+        (PROFILE.linkedin ? row('linkedin', PROFILE.linkedin, 'linkedin.com/in/noah-froment-cyber') : '') +
+        (PROFILE.rootme ? row('root-me', PROFILE.rootme, 'root-me.org/Lem4d') : '') +
+        (PROFILE.yeswehack ? row('yeswehack', PROFILE.yeswehack, 'yeswehack.com/hunters/lem4d') : '') +
+        (PROFILE.credly ? row('credly', PROFILE.credly, 'credly.com/users/noah-froment') : '') +
+        '<span class="k">localisation</span><span class="v">' + escapeHtml(PROFILE.location) + '</span>' +
+      '</div></div>'
+    );
+    view.text(PROFILE.contactNote, 'dim');
+  };
+
+  commands.copy = async (arg) => {
+    const what = (arg || '').trim().toLowerCase();
+    let value = '';
+    if (!what || what === 'email') value = PROFILE.email;
+    else if (what === 'github') value = PROFILE.githubUser ? 'https://github.com/' + PROFILE.githubUser : '';
+    else if (what === 'url') value = location.href;
+
+    if (!value) {
+      view.text('copy: rien à copier (essaye copy email · copy github · copy url)', 'dim');
+      return;
+    }
+
+    try {
+      // Le presse-papiers peut rester bloqué (permissions, iframe) : on ne bloque jamais le terminal.
+      await Promise.race([navigator.clipboard.writeText(value), sleep(1200)]);
+      view.text('copié : ' + value, 'ok');
+    } catch (error) {
+      view.text('copie impossible ici — sélectionne : ' + value, 'warn');
+    }
+  };
+
+  commands.resume = () => {
+    view.text(PROFILE.name + ' · ' + PROFILE.role, 'ok');
+    view.text(PROFILE.location + ' · ' + PROFILE.email + ' · github.com/' + PROFILE.githubUser, 'dim');
+    view.text(PROFILE.statusLine, 'dim');
+    view.text('');
+
+    view.text('FORMATION', 'ok');
+    PROFILE.education.forEach((item) =>
+      view.text('  ' + padRight(item.period, 18) + item.title + (item.school ? ' — ' + item.school : ''))
+    );
+    view.text('');
+
+    view.text('EXPÉRIENCES', 'ok');
+    PROFILE.experience.forEach((job) =>
+      view.text('  ' + padRight(job.period, 8) + job.role + (job.org ? ' — ' + job.org : ''))
+    );
+    view.text('');
+
+    view.text('PROJETS', 'ok');
+    PROFILE.projects.forEach((project) => view.text('  ' + project.name + ' — ' + project.desc));
+    view.text('');
+
+    view.text('COMPÉTENCES', 'ok');
+    PROFILE.skills.forEach((group) => view.text('  ' + group.group + ' : ' + group.items.join(' · ')));
+    view.text('');
+
+    view.text('CERTIFICATIONS', 'ok');
+    PROFILE.certifications.forEach((certification) => view.text('  ' + certification));
+    view.text('');
+
+    view.text('DISTINCTIONS', 'ok');
+    PROFILE.ctf.forEach((item) => view.text('  ' + item.label + ' — ' + item.text));
+    view.text('');
+
+    view.text('VEILLE', 'ok');
+    PROFILE.veille.forEach((item) => view.text('  ' + item.label + ' : ' + item.text));
+    view.text('');
+
+    view.text('LANGUES', 'ok');
+    PROFILE.languages.forEach((language) => view.text('  ' + language));
+    view.text('');
+
+    view.text('MÉTHODES', 'ok');
+    PROFILE.methodes.forEach((method) => view.text('  ' + method));
+    view.text('');
+
+    view.text('INTÉRÊTS', 'ok');
+    view.text('  ' + PROFILE.interets);
+    view.text('');
+
+    view.text('PROFILS', 'ok');
+    view.text('  github.com/' + PROFILE.githubUser + ' · linkedin.com/in/noah-froment-cyber · root-me.org/Lem4d · yeswehack.com/hunters/lem4d');
+    view.text('  ' + PROFILE.permis);
+    view.text('');
+
+    view.line('<span class="no-print">Astuce : Ctrl+P (⌘P sur Mac) sort cette page en CV propre.</span>', 'dim');
+  };
+
+  /* ------------------------------------------------------------ Navigation */
+
+  commands.help = () => {
+    view.text('Commandes disponibles :', 'ok');
+    view.line(
+      HELP_ENTRIES.map(([command, description]) =>
+        '  <span style="color:var(--accent-mint)">' + command.padEnd(15) + '</span>' +
+        '<span style="color:var(--muted-2)">' + description + '</span>'
+      ).join('\n')
+    );
+    view.text(
+      "(Tab complète les commandes, ↑/↓ rejoue l'historique. Il y a aussi quelques easter eggs, mais ça reste entre nous.)",
+      'dim'
+    );
+  };
+
+  commands.banner = () => view.line(view.banner());
+
+  commands.pwd = () => view.text(fs.absolutePath);
+
+  commands.cd = (arg) => {
+    const result = fs.changeDirectory(arg);
+    if (!result.ok) {
+      view.text(result.message, 'err');
+      return;
+    }
+    updatePrompt();
+  };
+
+  commands.ls = (arg) => {
+    const path = arg ? fs.resolve(arg.replace(/\/+$/, '')) : fs.cwd;
+    if (!fs.isDirectory(path)) {
+      view.text('ls: ' + arg + ': dossier introuvable', 'err');
+      return;
+    }
+
+    const { dirs, files } = fs.entries(path);
+    const lines = [];
+    if (dirs.length) {
+      lines.push('  ' + dirs.map((dir) => '<span style="color:var(--blue)">' + escapeHtml(dir) + '/</span>').join('    '));
+    }
+    if (files.length) {
+      lines.push('  ' + files.map(escapeHtml).join('    '));
+    }
+    view.line(lines.length ? lines.join('\n') : '  (vide)');
+    view.text('cat <fichier> pour lire · cd <dossier> pour entrer', 'dim');
+  };
+
+  commands.cat = (arg) => {
+    const raw = (arg || '').trim();
+    if (!raw) {
+      view.text('cat: précise un fichier (ex : cat about.txt)', 'dim');
+      return;
+    }
+
+    const path = fs.resolve(raw);
+    const projectMatch = fs.matchProject(path);
+    if (projectMatch) {
+      const { project, file } = projectMatch;
+      if (file === 'lien.txt') {
+        if (project.link) view.line(escapeHtml(project.link));
+        else view.text('pas de lien public pour ce projet.', 'dim');
+        return;
+      }
+      view.card(project);
+      return;
+    }
+
+    const experience = fs.matchExperience(path);
+    if (experience) {
+      view.card({
+        name: experience.role,
+        tag: experience.period,
+        desc: (experience.org ? experience.org + ' — ' : '') + experience.desc,
+      });
+      return;
+    }
+
+    const name = path.split('/').pop();
+    if (name === 'readme.md') {
+      view.line(view.banner());
+      commands.whoami();
+      return;
+    }
+    if (name === 'patch-note.md') {
+      commands.changelog();
+      return;
+    }
+
+    const destination = FILE_COMMANDS[name];
+    if (!destination) {
+      view.text('cat: ' + raw + ': fichier introuvable. Tape ls.', 'err');
+      return;
+    }
+    commands[destination]();
+  };
+
+  commands.man = (arg) => {
+    const name = (arg || '').trim().toLowerCase();
+    if (!name) {
+      view.text('man: quel manuel ? (ex : man tour · man lemd)', 'dim');
+      return;
+    }
+
+    if (name === 'lemd' || name === PROFILE.handle || name === PROFILE.name.toLowerCase()) {
+      view.line(
+        '<span style="color:var(--text-2)">LEMD(7)</span>                     ' +
+        '<span style="color:var(--muted-2)">Portfolio</span>                     ' +
+        '<span style="color:var(--text-2)">LEMD(7)</span>\n\n' +
+        'NAME\n    lemd — ' + escapeHtml(PROFILE.role) + '\n\n' +
+        'SYNOPSIS\n    lemd [--stage] [--alternance] [--contact]\n\n' +
+        'DESCRIPTION\n    ' + escapeHtml(PROFILE.whoami) + '\n\n' +
+        'SEE ALSO\n    tour(1), projects(1), contact(1)'
+      );
+      return;
+    }
+
+    const entry = HELP_ENTRIES.find(([command]) => command === name);
+    if (!entry) {
+      view.text('man: ' + name + ': aucune entrée. Tape help.', 'err');
+      return;
+    }
+    view.line(
+      '<span style="color:var(--text-2)">' + name.toUpperCase() + '(1)</span>     ' +
+      '<span style="color:var(--muted-2)">' + escapeHtml(entry[1]) + '</span>'
+    );
+    view.text('  utilisation : ' + name + '   (tape ' + name + " pour l'exécuter)", 'dim');
+  };
+
+  commands.history = () => {
+    if (!history.items.length) {
+      view.text('(historique vide)', 'dim');
+      return;
+    }
+    history.items.forEach((command, index) =>
+      view.text('  ' + String(index + 1).padStart(3) + '  ' + command, 'dim')
+    );
+  };
+
+  commands.clear = () => view.clear();
+
+  commands.changelog = async () => {
+    view.text('Patch note — v2.1', 'ok');
+    try {
+      const response = await fetch('PATCH-NOTE.md?t=' + Date.now(), { cache: 'no-store' });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const markdown = await response.text();
+      view.line(
+        '<pre style="white-space:pre-wrap;font-size:12.5px;line-height:1.65;color:var(--text-2);margin:4px 0">' +
+        escapeHtml(markdown) + '</pre>'
+      );
+      view.text('source : github.com/Lem4d/Lem4d.github.io/blob/main/PATCH-NOTE.md', 'dim');
+    } catch (error) {
+      view.text('Patch note indisponible (' + error.message + ').', 'warn');
+      view.text('github.com/Lem4d/Lem4d.github.io/blob/main/PATCH-NOTE.md', 'dim');
+    }
+  };
+
+  commands.exit = () => {
+    view.text('Déconnexion…', 'warn');
+    setTimeout(() => {
+      view.clear();
+      boot({ fast: true });
+    }, REDUCED_MOTION ? 0 : 600);
+  };
+
+  /* ---------------------------------------------------------- Easter eggs */
+
+  commands.sudo = (args) =>
+    view.text(
+      args
+        ? "sudo: permission refusée. visitor n'est pas dans le fichier sudoers. Cet incident sera signalé."
+        : 'usage: sudo <commande>',
+      'err'
+    );
+
+  commands.nmap = () => {
+    view.text('Starting Nmap 7.94 ( https://nmap.org )', 'dim');
+    view.text('Nmap scan report for lemd-portfolio.local (127.0.0.1)', 'dim');
+    view.text('PORT     STATE  SERVICE', 'dim');
+    view.line('443/tcp  open   portfolio    <span style="color:var(--accent-mint)">→ ce que tu regardes</span>', 'dim');
+    view.line('22/tcp   open   ssh          <span style="color:var(--accent-mint)">→ honeypot</span>', 'dim');
+    view.text("Nmap done: 1 host up. 0 vulnérabilité exploitable. (c'est promis)", 'ok');
+  };
+
+  commands.uname = () =>
+    view.text('Linux lemd-portfolio 6.6.9-kali-amd64 #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux');
+
+  commands.date = () => view.text(new Date().toLocaleString('fr-FR'));
+
+  commands.matrix = () => {
+    view.text('Wake up, Lem4d… bienvenue dans la matrice.', 'ok');
+    if (REDUCED_MOTION) {
+      view.text('(effet désactivé en mode reduced-motion)', 'dim');
+      return;
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.className = 'matrix-overlay';
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    document.body.appendChild(canvas);
+
+    const context = canvas.getContext('2d');
+    const columns = Math.floor(canvas.width / 14);
+    const drops = new Array(columns).fill(0).map(() => Math.random() * -50);
+    const characters = 'アカサタナハマヤラワ0123456789ABCDEF';
+    context.font = '13px monospace';
+
+    const interval = setInterval(() => {
+      context.fillStyle = 'rgba(7,11,16,0.12)';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.fillStyle = '#00d992';
+      drops.forEach((y, index) => {
+        context.fillText(
+          characters[Math.floor(Math.random() * characters.length)],
+          index * 14,
+          y * 14
+        );
+        drops[index] = y * 14 > canvas.height && Math.random() > 0.97 ? 0 : y + 0.7;
+      });
+    }, 33);
+
+    setTimeout(() => {
+      clearInterval(interval);
+      canvas.style.opacity = '0';
+      setTimeout(() => canvas.remove(), 650);
+      view.text('…retour à la réalité. Le bleu te va bien.', 'ok');
+    }, 4200);
+  };
+
+  commands.hack = () =>
+    view.text('ACCÈS REFUSÉ — ce terminal est un honeypot. Ta tentative a été journalisée.', 'err');
+
+  commands.whoareyou = () =>
+    view.text('Je suis le portfolio de ' + PROFILE.name + '. Pas un vrai serveur, mais on y était presque.', 'dim');
+
+  /* ==========================================================================
+     7. TERMINAL — saisie, exécution, complétion
+     ========================================================================== */
+
+  const history = new History();
+  const input = document.getElementById('cmd');
+  const screen = document.getElementById('screen');
   let interacted = false;
 
-  async function run(raw) {
-    const cmdline = raw.trim();
-    print(PROMPT + esc(cmdline), 'cmd');
-    if (!cmdline) return;
+  /** Met à jour le chemin affiché dans le prompt. */
+  function updatePrompt() {
+    const element = document.querySelector('.pp');
+    if (element) element.textContent = fs.promptPath;
+  }
+
+  /**
+   * Complète la saisie courante.
+   * - sans espace : commandes
+   * - `cd`  : dossiers
+   * - `cat` / `ls` : fichiers et dossiers
+   * - `man` : commandes
+   */
+  function completeInput() {
+    const value = input.value;
+    const match = value.match(/^(\S+)(\s+)(\S*)$/);
+
+    if (!match) {
+      const prefix = value.trim().toLowerCase();
+      if (!prefix) return;
+      const candidates = Object.keys(commands).filter((command) => command.startsWith(prefix)).sort();
+      completeWith('', prefix, candidates, false);
+      return;
+    }
+
+    const [, command, separator, prefix] = match;
+    const name = command.toLowerCase();
+    if (!['cd', 'cat', 'ls', 'man'].includes(name)) return;
+
+    let candidates;
+    if (name === 'man') {
+      candidates = Object.keys(commands).filter((item) => item.startsWith(prefix.toLowerCase())).sort();
+    } else {
+      const { dirs, files } = fs.entries();
+      const directories = dirs.map((dir) => dir + '/');
+      candidates = (name === 'cd' ? directories : directories.concat(files))
+        .filter((item) => item.toLowerCase().startsWith(prefix.toLowerCase()));
+      if (name === 'cd' && prefix.startsWith('.')) candidates.unshift('..');
+    }
+
+    completeWith(command + separator, prefix, candidates, true);
+  }
+
+  /**
+   * Applique une complétion : remplace le dernier token, liste les choix ambigus.
+   * @param {string} head texte avant le token complété
+   * @param {string} prefix token saisi
+   * @param {string[]} candidates
+   * @param {boolean} pathMode true pour cd/cat/ls (slash final sur les dossiers)
+   */
+  function completeWith(head, prefix, candidates, pathMode) {
+    if (!candidates.length) return;
+
+    if (candidates.length === 1) {
+      const candidate = candidates[0];
+      input.value = head + candidate + (pathMode && candidate.endsWith('/') ? '' : ' ');
+      return;
+    }
+
+    let common = candidates[0];
+    for (const candidate of candidates) {
+      while (!candidate.startsWith(common)) common = common.slice(0, -1);
+    }
+    if (common.length > prefix.length) input.value = head + common;
+    view.text(candidates.join('  '), 'dim');
+  }
+
+  /**
+   * Exécute une ligne de commande.
+   * @param {string} raw
+   */
+  async function execute(raw) {
+    const commandLine = raw.trim();
+    view.line(PROMPT_HTML + escapeHtml(commandLine), 'cmd');
+    if (!commandLine) return;
+
     interacted = true;
-    HIST.push(cmdline);
-    histIdx = HIST.length;
-    const parts = cmdline.split(/\s+/);
-    let cmd = parts[0].toLowerCase();
-    const args = parts.slice(1);
-    if (cmd === 'rm' && (cmdline.includes('-rf') || args.includes('/'))) {
-      printText("rm: opération refusée — tentative journalisée dans /var/log/honeypot.log", 'err');
-      printText("(nice try, mais on durcit aussi les portfolios.)", 'dim');
+    history.push(commandLine);
+
+    const [name, ...args] = commandLine.split(/\s+/);
+    const command = name.toLowerCase();
+
+    if (command === 'rm' && (commandLine.includes('-rf') || args.includes('/'))) {
+      view.text('rm: opération refusée — tentative journalisée dans /var/log/honeypot.log', 'err');
+      view.text('(nice try, mais on durcit aussi les portfolios.)', 'dim');
       return;
     }
-    if (HONEYPOT.includes(cmd)) { printText(cmd + ': permission refusée (mode honeypot).', 'err'); printText('Ce terminal est en lecture seule.', 'dim'); return; }
-    const fn = Object.prototype.hasOwnProperty.call(COMMANDS, cmd) ? COMMANDS[cmd] : null;
-    if (fn) {
-      try { await fn(args.join(' ')); } catch (e) { printText('erreur interne: ' + e.message, 'err'); }
-      print('', 'dim');
-    }
-    else printText(cmd + ": commande introuvable. Tape 'help' pour la liste.", 'err');
-  }
 
-  // --- Visite guidée (mode recruteur) — pas à pas, au clic ---
-  const TOUR_STEPS = [
-    ['banner',     "Qui je suis"],
-    ['whoami',     "Mon parcours en deux mots"],
-    ['education',  "Mes études"],
-    ['skills',     "Mes compétences"],
-    ['projects',   "Mes projets"],
-    ['ctf',        "CTF, bug bounty et distinctions"],
-    ['veille',     "Ma veille"],
-    ['experience', "Mes stages"],
-    ['contact',    "Me contacter"],
-  ];
-  let tourActive = false;
-  let tourBusy = false;
-  let tourStep = 0;
-
-  const tourbar = document.getElementById('tourbar');
-  const tourFill = document.getElementById('tour-fill');
-  const tourMeta = document.getElementById('tour-meta');
-  const tourNextBtn = document.getElementById('tour-next');
-  const tourStopBtn = document.getElementById('tour-stop');
-
-  function tourUpdate(i) {
-    const pct = Math.round(((i + 1) / TOUR_STEPS.length) * 100);
-    tourFill.style.width = pct + '%';
-    tourMeta.textContent = 'Étape ' + (i + 1) + ' / ' + TOUR_STEPS.length + ' · ' + TOUR_STEPS[i][1];
-  }
-
-  async function tourShowStep(i) {
-    tourBusy = true;
-    tourNextBtn.disabled = true;
-    const cmd = TOUR_STEPS[i][0];
-    print('', 'dim');
-    printText('── ' + (i + 1) + '/' + TOUR_STEPS.length + ' · ' + TOUR_STEPS[i][1] + ' ──', 'ok');
-    tourUpdate(i);
-    // frappe lente, lisible
-    for (let j = 1; j <= cmd.length; j++) {
-      input.value = cmd.slice(0, j);
-      if (!reduced) await sleep(46);
-    }
-    await sleep(reduced ? 80 : 300);
-    input.value = '';
-    await run(cmd);
-    tourStep = i;
-    tourUpdate(i);
-    tourNextBtn.disabled = false;
-    tourNextBtn.textContent = (i === TOUR_STEPS.length - 1) ? 'Recommencer ↺' : 'Étape suivante →';
-    tourBusy = false;
-  }
-
-  async function startTour() {
-    tourActive = true;
-    tourBusy = false;
-    tourStep = 0;
-    input.disabled = true;
-    out.innerHTML = '';
-    tourbar.hidden = false;
-    tourFill.style.width = '0%';
-    tourNextBtn.disabled = true;
-    tourNextBtn.textContent = 'Étape suivante →';
-    printText("┌ Visite guidée : je déroule l'essentiel, tu cliques quand tu as lu. Rien ne presse.", 'ok');
-    printText('└ ' + TOUR_STEPS.length + ' étapes, environ 40 secondes en tout. « Quitter » rend le terminal.', 'dim');
-    document.body.classList.add('touring');
-    if (window.innerWidth < 900) {
-      const term = document.querySelector('.terminal');
-      if (term) term.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
-    }
-    await tourShowStep(0);
-  }
-
-  function endTour(message) {
-    if (!tourActive) return;
-    tourActive = false;
-    tourBusy = false;
-    input.disabled = false;
-    tourbar.hidden = true;
-    document.body.classList.remove('touring');
-    if (message) printText(message, 'ok');
-    if (window.matchMedia('(pointer: fine)').matches) input.focus({ preventScroll: true });
-  }
-
-  function tourNext() {
-    if (!tourActive || tourBusy) return;
-    if (tourStep >= TOUR_STEPS.length - 1) {
-      endTour();
-      startTour();
+    if (HONEYPOT.has(command)) {
+      view.text(command + ': permission refusée (mode honeypot).', 'err');
+      view.text('Ce terminal est en lecture seule.', 'dim');
       return;
     }
-    tourShowStep(tourStep + 1);
+
+    const handler = commands[command];
+    if (!handler) {
+      view.text(command + ": commande introuvable. Tape 'help' pour la liste.", 'err');
+      return;
+    }
+
+    try {
+      await handler(args.join(' '));
+    } catch (error) {
+      view.text('erreur interne: ' + error.message, 'err');
+    }
+    view.line('', 'dim');
   }
 
-  tourNextBtn.addEventListener('click', tourNext);
-  tourStopBtn.addEventListener('click', () => {
-    endTour("— Fin de la visite. Tape 'help' pour explorer, ou 'tour' pour recommencer. —");
-  });
-  document.addEventListener('keydown', (e) => {
-    if (!tourActive) return;
-    if (e.key === 'ArrowRight' && !(e.target instanceof Element && e.target.closest('input'))) { e.preventDefault(); tourNext(); }
-    if (e.key === 'Escape') { e.preventDefault(); endTour('— visite interrompue. —'); }
-  });
-  COMMANDS.tour = startTour;
+  /* ==========================================================================
+     8. TOUR — visite guidée
+     ========================================================================== */
 
-  // API publique (chips + tests)
-  window.__termRun = (cmd) => {
-    if (tourActive) return;
-    input.value = '';
-    run(cmd);
-    if (window.matchMedia('(pointer: fine)').matches) input.focus({ preventScroll: true });
-  };
+  class Tour {
+    constructor() {
+      this.active = false;
+      this.busy = false;
+      this.step = 0;
+      this.bar = document.getElementById('tourbar');
+      this.fill = document.getElementById('tour-fill');
+      this.meta = document.getElementById('tour-meta');
+      this.nextButton = document.getElementById('tour-next');
+      this.stopButton = document.getElementById('tour-stop');
 
-  // --- Indice anti-inactivité (mode recruteur) ---
-  setTimeout(() => {
-    if (!interacted) {
-      printText("Astuce : si tu n'es pas à l'aise avec un terminal, clique « Visite guidée » à gauche. Ça se pilote au clic.", 'ok');
+      this.nextButton.addEventListener('click', () => this.next());
+      this.stopButton.addEventListener('click', () => {
+        this.stop("— Fin de la visite. Tape 'help' pour explorer, ou 'tour' pour recommencer. —");
+      });
     }
-  }, 12000);
 
-  // --- Événements ---
-  input.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { const v = input.value; input.value = ''; run(v); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); if (histIdx > 0) { histIdx--; input.value = HIST[histIdx] || ''; } }
-    else if (e.key === 'ArrowDown') { e.preventDefault(); if (histIdx < HIST.length - 1) { histIdx++; input.value = HIST[histIdx] || ''; } else { histIdx = HIST.length; input.value = ''; } }
-    else if (e.key === 'Tab') { e.preventDefault(); tabComplete(); }
-    else if (e.key === 'l' && e.ctrlKey) { e.preventDefault(); out.innerHTML = ''; }
+    async start() {
+      this.active = true;
+      this.busy = false;
+      this.step = 0;
+      input.disabled = true;
+      view.clear();
+      this.bar.hidden = false;
+      this.fill.style.width = '0%';
+      this.nextButton.disabled = true;
+      this.nextButton.textContent = 'Étape suivante →';
+
+      view.text("┌ Visite guidée : je déroule l'essentiel, tu cliques quand tu as lu. Rien ne presse.", 'ok');
+      view.text('└ ' + TOUR_STEPS.length + ' étapes, environ 40 secondes en tout. « Quitter » rend le terminal.', 'dim');
+      document.body.classList.add('touring');
+
+      if (window.innerWidth < 900) {
+        const terminal = document.querySelector('.terminal');
+        if (terminal) terminal.scrollIntoView({ behavior: REDUCED_MOTION ? 'auto' : 'smooth', block: 'start' });
+      }
+
+      await this.showStep(0);
+    }
+
+    async showStep(index) {
+      this.busy = true;
+      this.nextButton.disabled = true;
+
+      const [command, title] = TOUR_STEPS[index];
+      view.line('', 'dim');
+      view.text('── ' + (index + 1) + '/' + TOUR_STEPS.length + ' · ' + title + ' ──', 'ok');
+      this.updateProgress(index);
+
+      for (let length = 1; length <= command.length; length += 1) {
+        input.value = command.slice(0, length);
+        if (!REDUCED_MOTION) await sleep(46);
+      }
+      await sleep(REDUCED_MOTION ? 80 : 300);
+      input.value = '';
+
+      await execute(command);
+      this.step = index;
+      this.updateProgress(index);
+
+      this.nextButton.disabled = false;
+      this.nextButton.textContent = index === TOUR_STEPS.length - 1 ? 'Recommencer ↺' : 'Étape suivante →';
+      this.busy = false;
+    }
+
+    updateProgress(index) {
+      const percent = Math.round(((index + 1) / TOUR_STEPS.length) * 100);
+      this.fill.style.width = percent + '%';
+      this.meta.textContent = 'Étape ' + (index + 1) + ' / ' + TOUR_STEPS.length + ' · ' + TOUR_STEPS[index][1];
+    }
+
+    next() {
+      if (!this.active || this.busy) return;
+      if (this.step >= TOUR_STEPS.length - 1) {
+        this.stop();
+        this.start();
+        return;
+      }
+      this.showStep(this.step + 1);
+    }
+
+    stop(message) {
+      if (!this.active) return;
+      this.active = false;
+      this.busy = false;
+      input.disabled = false;
+      this.bar.hidden = true;
+      document.body.classList.remove('touring');
+      if (message) view.text(message, 'ok');
+      if (window.matchMedia('(pointer: fine)').matches) input.focus({ preventScroll: true });
+    }
+  }
+
+  const tour = new Tour();
+  commands.tour = () => tour.start();
+
+  /* ==========================================================================
+     9. BOOT — accueil
+     ========================================================================== */
+
+  let bootSkipped = false;
+
+  /**
+   * Écrit une ligne de démarrage caractère par caractère (sauf reduced-motion).
+   * @param {string} text
+   * @param {boolean} withMark
+   */
+  async function typeBootLine(text, withMark) {
+    const element = document.createElement('div');
+    element.className = 'line dim' + (withMark ? ' okflash' : '');
+    if (withMark) element.innerHTML = '<span style="color:var(--accent-mint)">[ OK ]</span> ';
+    view.output.appendChild(element);
+
+    const node = document.createTextNode('');
+    element.appendChild(node);
+
+    if (REDUCED_MOTION || bootSkipped) {
+      node.textContent = text;
+      view.scrollToBottom();
+      return;
+    }
+
+    for (const character of text) {
+      if (bootSkipped) {
+        node.textContent = text.slice(node.textContent.length);
+        break;
+      }
+      node.textContent += character;
+      view.scrollToBottom();
+      await sleep(7);
+    }
+    view.scrollToBottom();
+  }
+
+  /**
+   * Séquence d'accueil.
+   * @param {{ fast?: boolean }} [options]
+   */
+  async function boot(options = {}) {
+    view.line(view.banner());
+
+    for (const [text, withMark] of BOOT_LINES) {
+      await typeBootLine(text, withMark);
+      if (!options.fast && !REDUCED_MOTION && !bootSkipped) await sleep(70);
+    }
+
+    view.text("Bienvenue. Tape 'help' pour la liste des commandes, ou 'tour' si tu préfères être guidé.", 'ok');
+
+    const hash = (location.hash || '').replace('#', '').trim().toLowerCase();
+    if (hash) {
+      const target = ALIASES[hash] || hash;
+      if (Object.prototype.hasOwnProperty.call(commands, target)) {
+        view.text("→ lien direct : '" + target + "'", 'dim');
+        await execute(target);
+      }
+    }
+
+    view.line('', 'dim');
+    input.focus({ preventScroll: true });
+  }
+
+  /* ==========================================================================
+     10. ÉVÉNEMENTS
+     ========================================================================== */
+
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      const value = input.value;
+      input.value = '';
+      execute(value);
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      const previous = history.previous();
+      if (previous !== null) input.value = previous;
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      const next = history.next();
+      input.value = next === null ? input.value : next;
+    } else if (event.key === 'Tab') {
+      event.preventDefault();
+      completeInput();
+    } else if (event.key === 'l' && event.ctrlKey) {
+      event.preventDefault();
+      view.clear();
+    }
   });
 
-  screen.addEventListener('click', (e) => {
-    if (tourActive) return;
-    if (e.target.closest('a')) return;
+  screen.addEventListener('click', (event) => {
+    if (tour.active) return;
+    if (event.target.closest('a')) return;
     if (String(window.getSelection())) return;
     input.focus();
   });
 
-  document.querySelectorAll('.chip, #side [data-cmd]').forEach(ch => {
-    ch.addEventListener('click', () => {
-      if (tourActive) endTour();
-      window.__termRun(ch.dataset.cmd);
+  document.addEventListener('keydown', (event) => {
+    bootSkipped = true;
+    if (!tour.active) return;
+    if (event.key === 'ArrowRight' && !(event.target instanceof Element && event.target.closest('input'))) {
+      event.preventDefault();
+      tour.next();
+    }
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      tour.stop('— visite interrompue. —');
+    }
+  });
+
+  document.querySelectorAll('.chip, #side [data-cmd]').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      if (tour.active) tour.stop();
+      runFromOutside(chip.dataset.cmd);
     });
   });
 
-  // --- Séquence de boot (tapée, esprit Kali, skippable) ---
-  const BOOT = [
-    ["Démarrage du portfolio de " + PROFILE.name, true],
-    ["Montage de /home/noah", true],
-    ["Pare-feu actif, honeypot armé", true],
-    ["Mode recruteur prêt : tape 'tour'", true],
-    ["", false],
-  ];
-  let bootSkip = false;
-  document.addEventListener('keydown', () => { bootSkip = true; });
-
-  async function bootTypeLine(text, okMark) {
-    const div = document.createElement('div');
-    div.className = 'line dim' + (okMark ? ' okflash' : '');
-    if (okMark) div.innerHTML = '<span style="color:var(--accent-mint)">[ OK ]</span> ';
-    out.appendChild(div);
-    const node = document.createTextNode('');
-    div.appendChild(node);
-    if (reduced || bootSkip) { node.textContent = text; screen.scrollTop = screen.scrollHeight; return; }
-    for (const ch of text) {
-      if (bootSkip) { node.textContent = text.slice(node.textContent.length); break; }
-      node.textContent += ch;
-      screen.scrollTop = screen.scrollHeight;
-      await sleep(7);
+  // Indice affiché une seule fois si le visiteur reste passif.
+  setTimeout(() => {
+    if (!interacted && !tour.active) {
+      view.text("Astuce : si tu n'es pas à l'aise avec un terminal, clique « Visite guidée » à gauche. Ça se pilote au clic.", 'ok');
     }
-    screen.scrollTop = screen.scrollHeight;
+  }, 12000);
+
+  /** Exécute une commande depuis un clic (chip, sidebar). */
+  function runFromOutside(command) {
+    if (tour.active) return;
+    input.value = '';
+    execute(command);
+    if (window.matchMedia('(pointer: fine)').matches) input.focus({ preventScroll: true });
   }
 
-  async function boot(fast) {
-    print(bannerHTML());
-    for (const [text, okMark] of BOOT) {
-      await bootTypeLine(text, okMark);
-      if (!fast && !reduced && !bootSkip) await sleep(70);
-    }
-    printText("Bienvenue. Tape 'help' pour la liste des commandes, ou 'tour' si tu préfères être guidé.", 'ok');
-    const h = (location.hash || '').replace('#', '').trim().toLowerCase();
-    if (h) {
-      const target = ALIASES[h] || h;
-      if (Object.prototype.hasOwnProperty.call(COMMANDS, target)) {
-        printText("→ lien direct : '" + target + "'", 'dim');
-        await run(target);
-      }
-    }
-    print('', 'dim');
-    input.focus({ preventScroll: true });
+  // API utilisée par la visite guidée et les tests.
+  window.__termRun = runFromOutside;
+
+  /* ---------------------------------------------------------- Remplissage UI */
+
+  const topLinks = document.getElementById('tb-links');
+  const addLink = (href, label) => {
+    if (!href) return;
+    const anchor = document.createElement('a');
+    anchor.href = href;
+    anchor.textContent = label;
+    anchor.target = '_blank';
+    anchor.rel = 'noopener';
+    topLinks.appendChild(anchor);
+  };
+  if (PROFILE.githubUser) addLink('https://github.com/' + PROFILE.githubUser, 'GitHub');
+  if (PROFILE.linkedin) addLink(PROFILE.linkedin, 'LinkedIn');
+  if (PROFILE.rootme) addLink(PROFILE.rootme, 'Root-Me');
+  if (PROFILE.email) addLink('mailto:' + PROFILE.email, 'Email');
+
+  document.getElementById('st-avail').textContent = PROFILE.statusLine;
+  const sidebarName = document.querySelector('#side .s-name');
+  if (sidebarName) {
+    sidebarName.textContent = PROFILE.name;
+    document.querySelector('#side .s-role').textContent = PROFILE.role;
+    document.getElementById('side-status').textContent = PROFILE.statusLine;
   }
+  if (window.matchMedia('(max-width: 640px)').matches) {
+    input.placeholder = "tape 'help' ou 'tour'";
+  }
+
+  /* ------------------------------------------------------------------ Départ */
+
   boot();
 })();
+
 </script>
 </body>
 </html>
